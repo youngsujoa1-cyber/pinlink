@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink pt — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">Escolha o idioma</string>
+    <string name="onboarding_language_sub">O PinLink usará este idioma. Você pode mudar quando quiser.</string>
+    <string name="onboarding_start">Começar</string>
+    <string name="language_system">Seguir o idioma do aparelho</string>
+    <string name="tab_map">Mapa</string>
+    <string name="tab_room">Sala</string>
+    <string name="tab_chat">Bate-papo</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="btn_create_room">Criar uma sala</string>
+    <string name="btn_join_room">Entrar com código</string>
+    <string name="share_always">Sempre</string>
+    <string name="share_1h">1 hora</string>
+    <string name="share_3h">3 horas</string>
+    <string name="share_8h">8 horas</string>
+    <string name="share_24h">24 horas</string>
+    <string name="share_paused">Ocultar minha localização</string>
+    <string name="sharing_live">Compartilhando agora</string>
+    <string name="sharing_paused">Oculto</string>
+    <string name="state_moving">Em movimento</string>
+    <string name="state_stopped">Parado</string>
+    <string name="speed_kmh">%1$d km/h</string>
+    <string name="speed_idle">Parado</string>
+    <string name="chat_title">Bate-papo da sala</string>
+    <string name="chat_hint">Escreva para a sala</string>
+    <string name="chat_send">Enviar</string>
+    <string name="rooms_title">Minhas salas</string>
+    <string name="rooms_add">Adicionar sala</string>
+    <string name="rooms_active">Vendo</string>
+    <string name="rooms_view">Ver</string>
+    <string name="rooms_leave">Sair desta sala</string>
+    <string name="radio_talking">Falando…</string>
+    <string name="radio_hearing">Ouvindo…</string>
+    <string name="radio_sent">Mensagem de voz enviada</string>
+    <string name="radio_autoplay">Reproduzir o áudio recebido automaticamente</string>
+    <string name="map_recenter">Minha localização</string>
+    <string name="btn_meeting_pin">Ponto de encontro</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_language">Idioma do app</string>
+    <string name="leave">Sair</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Salvar</string>
+    <string name="close">Fechar</string>
+    <string name="members_title">Nesta sala</string>
+    <string name="room_code_title">Código da sala</string>
+    <string name="status_sharing">Compartilhando</string>
+    <string name="status_hidden">Oculto</string>
+    <string name="toast_joined">Você entrou na sala</string>
+</resources>

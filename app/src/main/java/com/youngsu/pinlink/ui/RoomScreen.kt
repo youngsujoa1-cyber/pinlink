@@ -26,6 +26,10 @@ class RoomScreen(private val host: MainActivity) {
     val view: View
 
     private val column: LinearLayout
+    /** 참여 중인 방 목록 (v1.1.0 — 여러 방을 같이 쓴다) */
+    private val roomsCard: LinearLayout
+    private val roomsBox: LinearLayout
+    private var roomsSignature = ""
     private val emptyCard: LinearLayout
     private val codeCard: LinearLayout
     private val codeText: TextView
@@ -61,6 +65,26 @@ class RoomScreen(private val host: MainActivity) {
             Ui.text(act, act.getString(R.string.tab_room), 22f, act.getColor(R.color.text_primary), bold = true),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
+
+        // 참여 중인 방 — 여러 개면 여기서 바로 바꾸고, 하나 더 초대받을 수도 있다
+        roomsCard = card()
+        roomsCard.addView(
+            Ui.sectionTitle(act, act.getString(R.string.rooms_title)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        roomsBox = Ui.column(act)
+        roomsCard.addView(roomsBox, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(6f) })
+        val addRoom = Ui.button(act, act.getString(R.string.rooms_add), primary = false, iconRes = R.drawable.ic_add) {
+            host.showAddRoomMenu()
+        }
+        roomsCard.addView(addRoom, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(12f) })
+        column.addView(roomsCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(12f) })
 
         // 방이 없을 때
         emptyCard = card()
@@ -266,6 +290,8 @@ class RoomScreen(private val host: MainActivity) {
 
     fun refresh() {
         val hasRoom = PinSession.hasRoom()
+        roomsCard.visibility = if (PinSession.rooms.isEmpty()) View.GONE else View.VISIBLE
+        if (PinSession.rooms.isNotEmpty()) rebuildRooms()
         emptyCard.visibility = if (hasRoom) View.GONE else View.VISIBLE
         codeCard.visibility = if (hasRoom) View.VISIBLE else View.GONE
         chatCard.visibility = if (hasRoom) View.VISIBLE else View.GONE
@@ -366,6 +392,125 @@ class RoomScreen(private val host: MainActivity) {
             R.string.members_count,
             PinSession.members.size + 1
         )
+    }
+
+    /**
+     * 참여 중인 방 목록 — 방마다 코드·공유 상태·방장 여부·나가기를 보여 주고,
+     * 누르면 그 방으로 바로 전환한다(톡방 목록과 같은 방식, v1.1.0).
+     */
+    private fun rebuildRooms() {
+        val rooms = PinSession.rooms
+        val key = rooms.joinToString("|") { "${it.code}${it.shareMode.id}${it.owner}${it.hostId}" } +
+            "|active=" + PinSession.roomCode
+        if (key == roomsSignature) return
+        roomsSignature = key
+        roomsBox.removeAllViews()
+        val now = System.currentTimeMillis()
+        for (room in rooms) {
+            val active = room.code == PinSession.roomCode
+            val row = Ui.row(act).apply {
+                background = Ui.rounded(
+                    act,
+                    if (active) act.getColor(R.color.accent_dim) else Color.TRANSPARENT,
+                    14f,
+                    ripple = true
+                )
+                setPadding(act.dp(10f), act.dp(10f), act.dp(8f), act.dp(10f))
+            }
+            row.addView(View(act).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(act.getColor(if (room.sharingNow(now)) R.color.accent else R.color.text_tertiary))
+                }
+            }, LinearLayout.LayoutParams(act.dp(7f), act.dp(7f)).apply { rightMargin = act.dp(10f) })
+
+            val texts = Ui.column(act)
+            val codeLine = Ui.row(act)
+            codeLine.addView(
+                Ui.text(act, room.code, 15f, act.getColor(if (active) R.color.accent else R.color.text_primary), bold = true).apply {
+                    typeface = Typeface.create("monospace", Typeface.BOLD)
+                    letterSpacing = 0.12f
+                }
+            )
+            if (PinSession.isHostOf(room.code)) {
+                codeLine.addView(
+                    Ui.pill(act, act.getString(R.string.host_badge), act.getColor(R.color.accent_dim), act.getColor(R.color.accent), 9f),
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { leftMargin = act.dp(6f) }
+                )
+            }
+            if (active) {
+                codeLine.addView(
+                    Ui.pill(act, act.getString(R.string.rooms_active), act.getColor(R.color.accent), act.getColor(R.color.on_accent), 9f),
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { leftMargin = act.dp(6f) }
+                )
+            }
+            texts.addView(codeLine)
+            texts.addView(
+                Ui.text(act, shareModeLabel(room.shareMode, room.remaining(now)), 11f, act.getColor(R.color.text_secondary)),
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = act.dp(2f) }
+            )
+            row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 1f })
+            if (!active) {
+                row.addView(
+                    Ui.text(act, act.getString(R.string.rooms_view), 11f, act.getColor(R.color.accent), bold = true),
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { leftMargin = act.dp(8f) }
+                )
+            }
+            val exit = Ui.icon(act, R.drawable.ic_exit, 14f, act.getColor(R.color.danger)).apply {
+                contentDescription = act.getString(R.string.rooms_leave)
+            }
+            row.addView(exit, LinearLayout.LayoutParams(act.dp(28f), act.dp(28f)).apply { leftMargin = act.dp(6f) })
+            Ui.clickable(exit) { confirmLeave(room.code) }
+            Ui.clickable(row) {
+                if (!active) {
+                    PinSession.switchRoom(room.code)
+                    host.onRoomSwitched(room.code)
+                    refresh()
+                }
+            }
+            roomsBox.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = act.dp(4f) })
+        }
+    }
+
+    private fun shareModeLabel(mode: ShareMode, remaining: Long): String {
+        val name = act.getString(
+            when (mode) {
+                ShareMode.ALWAYS -> R.string.share_always
+                ShareMode.HOUR_1 -> R.string.share_1h
+                ShareMode.HOUR_3 -> R.string.share_3h
+                ShareMode.HOUR_8 -> R.string.share_8h
+                ShareMode.HOUR_24 -> R.string.share_24h
+                ShareMode.PAUSED -> R.string.share_paused
+            }
+        )
+        return if (mode.isSharing && remaining > 0L) "$name · ${PinLogic.formatDuration(remaining)}" else name
+    }
+
+    private fun confirmLeave(code: String) {
+        Dialogs.confirm(
+            act,
+            act.getString(R.string.leave_room_title),
+            act.getString(R.string.rooms_leave_body, code),
+            act.getString(R.string.leave),
+            act.getString(R.string.cancel),
+            destructive = true
+        ) {
+            PinSession.leaveRoom(code) {
+                host.toast(act.getString(R.string.leave))
+                host.refreshNow()
+                refresh()
+            }
+        }
     }
 
     private fun myMetaLine(now: Long): String {

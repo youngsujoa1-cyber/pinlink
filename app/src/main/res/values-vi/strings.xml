@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink vi — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">Chọn ngôn ngữ của bạn</string>
+    <string name="onboarding_language_sub">PinLink sẽ dùng ngôn ngữ này. Bạn có thể đổi bất cứ lúc nào.</string>
+    <string name="onboarding_start">Bắt đầu</string>
+    <string name="language_system">Theo ngôn ngữ thiết bị</string>
+    <string name="tab_map">Bản đồ</string>
+    <string name="tab_room">Phòng</string>
+    <string name="tab_chat">Trò chuyện</string>
+    <string name="tab_settings">Cài đặt</string>
+    <string name="btn_create_room">Tạo phòng</string>
+    <string name="btn_join_room">Tham gia bằng mã</string>
+    <string name="share_always">Luôn luôn</string>
+    <string name="share_1h">1 giờ</string>
+    <string name="share_3h">3 giờ</string>
+    <string name="share_8h">8 giờ</string>
+    <string name="share_24h">24 giờ</string>
+    <string name="share_paused">Ẩn vị trí của tôi</string>
+    <string name="sharing_live">Đang chia sẻ</string>
+    <string name="sharing_paused">Đã ẩn</string>
+    <string name="state_moving">Đang di chuyển</string>
+    <string name="state_stopped">Đang dừng</string>
+    <string name="speed_kmh">%1$d km/h</string>
+    <string name="speed_idle">Đang dừng</string>
+    <string name="chat_title">Trò chuyện trong phòng</string>
+    <string name="chat_hint">Nhắn cho phòng</string>
+    <string name="chat_send">Gửi</string>
+    <string name="rooms_title">Phòng của tôi</string>
+    <string name="rooms_add">Thêm phòng</string>
+    <string name="rooms_active">Đang xem</string>
+    <string name="rooms_view">Xem</string>
+    <string name="rooms_leave">Rời phòng này</string>
+    <string name="radio_talking">Đang nói…</string>
+    <string name="radio_hearing">Đang nghe…</string>
+    <string name="radio_sent">Đã gửi tin nhắn thoại</string>
+    <string name="radio_autoplay">Tự động phát tin nhắn thoại nhận được</string>
+    <string name="map_recenter">Vị trí của tôi</string>
+    <string name="btn_meeting_pin">Điểm hẹn</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_language">Ngôn ngữ ứng dụng</string>
+    <string name="leave">Rời đi</string>
+    <string name="cancel">Hủy</string>
+    <string name="save">Lưu</string>
+    <string name="close">Đóng</string>
+    <string name="members_title">Trong phòng này</string>
+    <string name="room_code_title">Mã phòng</string>
+    <string name="status_sharing">Đang chia sẻ</string>
+    <string name="status_hidden">Đã ẩn</string>
+    <string name="toast_joined">Bạn đã vào phòng</string>
+</resources>

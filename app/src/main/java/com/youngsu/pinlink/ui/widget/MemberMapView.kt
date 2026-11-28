@@ -98,8 +98,15 @@ class MemberMapView @JvmOverloads constructor(
     private var meeting: MeetingPoint? = null
     private var myLat: Double? = null
     private var myLng: Double? = null
+    private var myLabel: String = ""
     private var selectedId: String? = null
     private var hasCenteredOnce = false
+
+    /**
+     * 핀 아래 이름표에 붙는 '정지' 문구 (v1.1.0) — 앱이 번역한 글자를 화면이 넘겨 준다.
+     * 서 있는 사람은 속도 대신 이 글자가 붙는다.
+     */
+    var stoppedText: String = ""
 
     val centerLat: Double get() = worldYToLat(centerY)
     val centerLng: Double get() = worldXToLon(centerX)
@@ -245,9 +252,10 @@ class MemberMapView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setMyLocation(lat: Double?, lng: Double?) {
+    fun setMyLocation(lat: Double?, lng: Double?, label: String = myLabel) {
         myLat = lat
         myLng = lng
+        if (label.isNotEmpty()) myLabel = label
         if (followMe && lat != null && lng != null) {
             if (!hasCenteredOnce) {
                 hasCenteredOnce = true
@@ -562,8 +570,14 @@ class MemberMapView @JvmOverloads constructor(
         val textY = bubbleY - (initialPaint.descent() + initialPaint.ascent()) / 2f
         canvas.drawText(initial, px, textY, initialPaint)
 
-        // 이름표
-        drawLabel(canvas, member.name, px, py + 5f * density, alpha)
+        // 이름표 — v1.1.0 부터 **이름 · 속도**를 늘 함께 보여 준다(클릭하지 않아도)
+        drawLabel(
+            canvas,
+            PinLogic.pinLabel(member.name, member.speedKmh, stoppedText),
+            px,
+            py + 5f * density,
+            alpha
+        )
     }
 
     /** 오래된 색 — 밝기만 0.82배로 낮춰 '멈춘 핀'을 구분한다 (투명도는 쓰지 않는다) */
@@ -621,6 +635,9 @@ class MemberMapView @JvmOverloads constructor(
         canvas.drawCircle(px, py, 19f * density, halo)
         canvas.drawCircle(px, py, 10f * density, ring)
         canvas.drawCircle(px, py, 7f * density, dot)
+
+        // v1.1.0 — 내 점 아래에도 이름·속도를 늘 띄운다 (핀을 눌러야 보이던 속도를 바로 보이게)
+        if (myLabel.isNotBlank()) drawLabel(canvas, myLabel, px, py + 12f * density, 255)
     }
 
     private fun drawPickPin(canvas: Canvas, tipX: Float, tipY: Float) {
@@ -651,7 +668,7 @@ class MemberMapView @JvmOverloads constructor(
         labelPaint.textSize = 10.5f * density
         labelPaint.alpha = alpha
         labelBgPaint.alpha = if (highlight) 240 else 220
-        val label = if (text.length > 14) text.take(13) + "…" else text
+        val label = if (text.length > 26) text.take(25) + "…" else text
         val textWidth = labelPaint.measureText(label)
         val padH = 6f * density
         val padV = 3.5f * density

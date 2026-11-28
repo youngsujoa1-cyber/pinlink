@@ -243,6 +243,29 @@ object PinLogic {
     /** 사람이 낼 수 없는 속도 — GPS 튐을 걸러 낸다 */
     const val MAX_SPEED_KMH = 300.0
 
+    /**
+     * 지도 핀 **아래 이름표에 늘 붙는** 속도 글자 (v1.1.0).
+     *
+     * v1.0.11 까지는 핀을 눌러야 카드에서 속도를 볼 수 있었다(사용자: "속도표시가 클릭해야나오는데
+     * 그냥 아이콘위나아래에나오게해줘"). 이제 지도는 이름표에 속도를 함께 그린다 — 서 있는 동안은
+     * 정지 문구([stopped])로 바뀐다.
+     */
+    fun pinSpeedText(kmh: Double, stopped: String): String {
+        val value = speedLabelValue(kmh)
+        return if (value > 0) "$value km/h" else stopped
+    }
+
+    /**
+     * 지도 핀 아래 라벨 한 줄 — `홍 · 42 km/h`.
+     * 이름이 길면 줄여서 속도가 잘리지 않게 한다(네이버 지도·CARTO 지도가 같은 값을 쓴다).
+     */
+    fun pinLabel(name: String, kmh: Double, stopped: String, maxName: Int = 10): String {
+        val trimmed = name.trim().let { if (it.length > maxName) it.take(maxName) + "…" else it }
+        val speed = pinSpeedText(kmh, stopped)
+        if (trimmed.isEmpty()) return speed
+        return if (speed.isBlank()) trimmed else "$trimmed · $speed"
+    }
+
     // ---------------------------------------------------------------- 체류 시간
 
     /** 이 반경 안에 머물면 '같은 자리'로 본다 (GPS 오차 감안) */

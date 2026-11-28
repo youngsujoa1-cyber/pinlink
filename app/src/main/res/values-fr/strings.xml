@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink fr — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">Choisissez votre langue</string>
+    <string name="onboarding_language_sub">PinLink utilisera cette langue. Vous pouvez la changer à tout moment.</string>
+    <string name="onboarding_start">Commencer</string>
+    <string name="language_system">Suivre la langue de l’appareil</string>
+    <string name="tab_map">Carte</string>
+    <string name="tab_room">Salon</string>
+    <string name="tab_chat">Discussion</string>
+    <string name="tab_settings">Réglages</string>
+    <string name="btn_create_room">Créer un salon</string>
+    <string name="btn_join_room">Rejoindre avec un code</string>
+    <string name="share_always">Toujours</string>
+    <string name="share_1h">1 heure</string>
+    <string name="share_3h">3 heures</string>
+    <string name="share_8h">8 heures</string>
+    <string name="share_24h">24 heures</string>
+    <string name="share_paused">Masquer ma position</string>
+    <string name="sharing_live">Partage en cours</string>
+    <string name="sharing_paused">Masqué</string>
+    <string name="state_moving">En déplacement</string>
+    <string name="state_stopped">À l’arrêt</string>
+    <string name="speed_kmh">%1$d km/h</string>
+    <string name="speed_idle">À l’arrêt</string>
+    <string name="chat_title">Discussion du salon</string>
+    <string name="chat_hint">Écrivez au salon</string>
+    <string name="chat_send">Envoyer</string>
+    <string name="rooms_title">Mes salons</string>
+    <string name="rooms_add">Ajouter un salon</string>
+    <string name="rooms_active">Affiché</string>
+    <string name="rooms_view">Afficher</string>
+    <string name="rooms_leave">Quitter ce salon</string>
+    <string name="radio_talking">En train de parler…</string>
+    <string name="radio_hearing">À l’écoute…</string>
+    <string name="radio_sent">Message vocal envoyé</string>
+    <string name="radio_autoplay">Lire automatiquement les messages vocaux reçus</string>
+    <string name="map_recenter">Ma position</string>
+    <string name="btn_meeting_pin">Point de rendez-vous</string>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_language">Langue de l’application</string>
+    <string name="leave">Quitter</string>
+    <string name="cancel">Annuler</string>
+    <string name="save">Enregistrer</string>
+    <string name="close">Fermer</string>
+    <string name="members_title">Dans ce salon</string>
+    <string name="room_code_title">Code du salon</string>
+    <string name="status_sharing">Partage en cours</string>
+    <string name="status_hidden">Masqué</string>
+    <string name="toast_joined">Vous avez rejoint le salon</string>
+</resources>

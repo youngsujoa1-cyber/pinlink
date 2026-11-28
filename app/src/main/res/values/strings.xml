@@ -227,4 +227,37 @@
     <string name="settings_diag_gps_none">No GPS fix yet — location has not arrived</string>
     <string name="settings_diag_refresh">Get my location now</string>
     <string name="settings_diag_refreshed">Location refreshed</string>
+
+    <!-- 여러 방 (v1.1.0) -->
+    <string name="rooms_title">My rooms</string>
+    <string name="rooms_add">Add a room</string>
+    <string name="rooms_add_body">Join another room with a code, or create a new one. Your family room and work room stay open at the same time.</string>
+    <string name="rooms_full">You can keep up to %1$d rooms at once. Leave one first.</string>
+    <string name="rooms_switched">Switched to room %1$s</string>
+    <string name="rooms_active">Viewing</string>
+    <string name="rooms_view">View</string>
+    <string name="rooms_leave">Leave this room</string>
+    <string name="rooms_leave_body">Leave room %1$s? Your pin disappears from that room only.</string>
+
+    <!-- 무전 (v1.1.0) -->
+    <string name="radio_section">Walkie-talkie</string>
+    <string name="radio_button">Push to talk</string>
+    <string name="radio_press_hint">Hold to talk</string>
+    <string name="radio_talking">Talking…</string>
+    <string name="radio_sending">Sending…</string>
+    <string name="radio_hearing">Listening…</string>
+    <string name="radio_sent">Voice message sent</string>
+    <string name="radio_failed">Could not send the voice message. Try again.</string>
+    <string name="radio_too_short">Hold the button a little longer to talk</string>
+    <string name="radio_unavailable">The walkie-talkie needs the live server. Check your connection.</string>
+    <string name="radio_unavailable_short">Walkie-talkie offline</string>
+    <string name="radio_mic_denied">Allow the microphone to use the walkie-talkie.</string>
+    <string name="radio_mic_ready">Microphone ready — hold the button to talk</string>
+    <string name="radio_autoplay">Play incoming voice automatically</string>
+    <string name="radio_autoplay_desc">When off, you tap a message in the room to hear it.</string>
+    <string name="radio_recent">Recent voice</string>
+    <string name="radio_empty">No voice messages yet. Hold the walkie-talkie button to say hello.</string>
+    <string name="radio_play">Play</string>
+    <string name="radio_length">%1$s s</string>
+    <string name="radio_privacy_note">Voice is recorded only while you hold the button and is kept for a few minutes.</string>
 </resources>

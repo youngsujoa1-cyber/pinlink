@@ -73,6 +73,8 @@ class RoomKickTest {
         prefs.languageOnboarded = true
         prefs.nickname = "영수"
         prefs.roomCode = code
+        // v1.1.0: 여러 방 목록이 이전 테스트에서 남아 있으면 그 방이 활성 방이 된다 — 방 하나만 있는 상태로 맞춘다
+        prefs.roomsRaw = ""
         prefs.roomOwner = true
         prefs.shareMode = ShareMode.PAUSED
         prefs.startedAt = 0L

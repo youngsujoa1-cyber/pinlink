@@ -15,9 +15,20 @@ class PinLinkApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        appContext = applicationContext
         // 크래시를 기기에 적어 둔다 — 다음 실행 때 화면에 보여 준다
         runCatching { CrashLog.install(this) }
         // 광고는 실패해도 앱 시작을 막지 않는다 (AdManager 안에서 예외를 잡는다)
         runCatching { AdManager.initialize(this) }
+    }
+
+    companion object {
+        /**
+         * 무전 재생처럼 화면 없이도 임시 파일을 만들어야 하는 부품이 쓰는 앱 컨텍스트.
+         * Application 이 만들어지기 전에는 null 이고, 그때는 재생을 건너뛴다.
+         */
+        @Volatile private var appContext: android.content.Context? = null
+
+        fun appContext(): android.content.Context? = appContext
     }
 }

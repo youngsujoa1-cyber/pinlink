@@ -215,4 +215,35 @@
     <string name="settings_diag_gps_none">尚无 GPS 信号 — 还没有收到位置</string>
     <string name="settings_diag_refresh">立即重新获取位置</string>
     <string name="settings_diag_refreshed">已重新获取位置</string>
+
+    <!-- 多个房间 · 对讲机 (v1.1.0) -->
+    <string name="rooms_title">我的房间</string>
+    <string name="rooms_add">添加房间</string>
+    <string name="rooms_add_body">用代码加入另一个房间，或新建一个。家庭房间和工作房间可以同时开启。</string>
+    <string name="rooms_full">最多可同时保留 %1$d 个房间。请先退出一个。</string>
+    <string name="rooms_switched">已切换到房间 %1$s</string>
+    <string name="rooms_active">正在查看</string>
+    <string name="rooms_view">查看</string>
+    <string name="rooms_leave">退出此房间</string>
+    <string name="rooms_leave_body">退出房间 %1$s？只有该房间内的图钉会消失。</string>
+    <string name="radio_section">对讲机</string>
+    <string name="radio_button">按住说话</string>
+    <string name="radio_press_hint">按住说话</string>
+    <string name="radio_talking">正在说话…</string>
+    <string name="radio_sending">发送中…</string>
+    <string name="radio_hearing">正在收听…</string>
+    <string name="radio_sent">语音已发送</string>
+    <string name="radio_failed">语音发送失败，请重试。</string>
+    <string name="radio_too_short">请按住稍微久一点再说话</string>
+    <string name="radio_unavailable">对讲机需要连接服务器。请检查网络。</string>
+    <string name="radio_unavailable_short">对讲机未连接</string>
+    <string name="radio_mic_denied">使用对讲机需要允许麦克风权限。</string>
+    <string name="radio_mic_ready">麦克风已就绪 — 按住按钮说话</string>
+    <string name="radio_autoplay">自动播放收到的语音</string>
+    <string name="radio_autoplay_desc">关闭后，在房间里点语音即可收听。</string>
+    <string name="radio_recent">最近语音</string>
+    <string name="radio_empty">还没有语音。按住对讲机按钮打个招呼吧。</string>
+    <string name="radio_play">播放</string>
+    <string name="radio_length">%1$s 秒</string>
+    <string name="radio_privacy_note">语音只在按住按钮期间录制，几分钟后自动消失。</string>
 </resources>

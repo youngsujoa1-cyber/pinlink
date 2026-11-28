@@ -160,8 +160,15 @@ class NaverMapView(context: Context) : FrameLayout(context) {
 
     fun pushMembers(json: String) = run("window.PinLink&&PinLink.setMembers($json)")
 
-    fun pushMyLocation(lat: Double?, lng: Double?) =
-        run(if (lat == null || lng == null) "PinLink.clearMy()" else "PinLink.setMy(${jsNumber(lat)},${jsNumber(lng)})")
+    /**
+     * 내 위치 — v1.1.0 부터 **이름·속도표**를 함께 넘긴다(점 아래 라벨).
+     * 라벨 글자는 앱이 번역해 만든다([com.youngsu.pinlink.core.PinLogic.pinLabel]).
+     */
+    fun pushMyLocation(lat: Double?, lng: Double?, label: String = "") =
+        run(
+            if (lat == null || lng == null) "PinLink.clearMy()"
+            else "PinLink.setMy(${jsNumber(lat)},${jsNumber(lng)},${quote(label)})"
+        )
 
     fun pushMeeting(point: MeetingPoint?) {
         if (point == null) run("PinLink.clearMeeting()")

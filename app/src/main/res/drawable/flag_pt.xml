@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 원형 국기 — 첫 실행 언어 카드·설정에서 쓰는 pt (v1.1.0) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group>
+        <clip-path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" />
+        <path android:pathData="M0,0 L48,0 L48,48 L0,48 Z" android:fillColor="#FF009C3B" />
+        <path android:pathData="M24,7 L43,24 L24,41 L5,24 Z" android:fillColor="#FFFFDF00" />
+        <path android:pathData="M24,15 C29.0,15 33,19.0 33,24 C33,29.0 29.0,33 24,33 C19.0,33 15,29.0 15,24 C15,19.0 19.0,15 24,15 Z" android:fillColor="#FF002776" />
+        <path android:pathData="M15.6,22.2 C19,20.4 29,20.4 32.4,22.2 C29,23.6 19,23.6 15.6,22.2 Z" android:fillColor="#FFFFFFFF" />
+    </group>
+    <path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF" android:strokeWidth="1.5" />
+</vector>

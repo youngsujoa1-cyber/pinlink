@@ -1,19 +1,22 @@
 # PinLink — 실시간 위치 공유 (PinLink · real-time location sharing)
 
 친구·가족·동료가 **6자리 방 코드**로 같은 방에 들어와 서로의 위치를 한 지도에서 보는 안드로이드 앱입니다.
-플레이스토어 출시와 AdMob 광고 수익화를 전제로 만들었고, 첫 실행부터 5개 언어(한국어·영어·일본어·중국어·스페인어)를 지원합니다.
+플레이스토어 출시와 AdMob 광고 수익화를 전제로 만들었고, v1.1.0 부터 첫 실행에서 **12개 언어**(한국어·영어·일본어·중국어·스페인어·포르투갈어·프랑스어·독일어·인도네시아어·베트남어·힌디어·아랍어)와 **기기 언어 따르기**를 원형 국기 카드로 고릅니다.
 
-- 패키지 `com.youngsu.pinlink` · versionCode `12` · versionName `1.0.11` · minSdk 26 / targetSdk 36
+- 패키지 `com.youngsu.pinlink` · versionCode `13` · versionName `1.1.0` · minSdk 26 / targetSdk 36
 - 지도(하이브리드): **국내는 네이버 지도(JavaScript API v3, WebView)**, **해외는 CARTO 512×512(@2x) 베이스맵**(Canvas 직접 그리기)으로 자동 전환합니다. 대한민국 범위(위도 33.0~38.9, 경도 124.5~132.0)면 네이버, 그 밖이거나 네이버 지도가 뜨지 않으면 CARTO — 지금 떠 있는 지도는 화면 우측 상단 배지(`NAVER` / `CARTO`)에 표시합니다. 어두운/밝은 지도는 두 지도 모두에서 1탭 전환되고 고른 스타일은 앱에 저장됩니다. 네이버 키(`NAVER_MAP_CLIENT_ID`)가 없으면 전 세계를 CARTO 로만 그립니다.
-- 동기화: Firestore REST(`HttpURLConnection`) — 외부 SDK 없음. **v1.0.3 부터 PinLink 전용 무료 Firebase 프로젝트(`pinlink-live`, 서울 리전)에 실제로 연결**되어 있고, 키가 비어 있는 빌드에서는 데모 모드(친구 2명 시뮬레이션)로 내려갑니다.
+- 동기화: **Firebase Realtime Database REST**(`HttpURLConnection`, 외부 SDK 없음)가 기본 통로입니다 — PinLink 전용 무료 프로젝트 `pinlink-live` 의 RTDB(싱가포르 `asia-southeast1`, Spark 월 10GB)를 씁니다. RTDB 가 없거나 막히면(404·권한) 이번 실행에서 **Firestore REST** 로 자동 폴백하고, 키가 비어 있는 빌드는 데모 모드(친구 2명 시뮬레이션)로 내려갑니다.
 - 위치(v1.0.11): **Google Play Services 정밀 융합 위치**(`play-services-location` 21.0.1 · `FusedLocationProviderClient`, `PRIORITY_HIGH_ACCURACY` 2.5초·최소 이동 0m)를 1순위로 쓰고, Play Services 가 없는 기기에서는 기존 `LocationManager`(시스템 융합 · GPS · 기지국)로 돌아갑니다. 최근 2분 안에 정밀 위치(≤50m)가 있었으면 기지국 대략 위치(>150m)는 버립니다.
 
 ## 기능
 
 | 영역 | 내용 |
 | --- | --- |
-| 첫 실행 | 언어 선택 카드(기기 언어 따르기 / 한국어 / English / 日本語 / 中文 / Español), 앱을 다시 그리지 않고 미리보기 |
+| 첫 실행 (v1.1.0) | 언어 선택 카드 — **기기 언어 따르기 + 12개 언어**(한국어 / English / 日本語 / 中文 / Español / Português / Français / Deutsch / Bahasa Indonesia / Tiếng Việt / हिन्दी / العربية)를 **원형 국기**로 보여 주고, 아랍어는 오른쪽→왼쪽(RTL)으로 그립니다. 고른 언어는 `locales_config` 와 같은 목록이라 시스템 언어 설정에도 그대로 나옵니다 |
 | 방 | 닉네임·아바타 색 설정 → 새 방(6자리 코드) 만들기 / 코드로 참여, 코드 복사·공유(초대 문구) |
+| **여러 방 동시 참여 (v1.1.0)** | 가족방·대리방처럼 **방을 최대 5개까지 함께** 들고 있을 수 있습니다. 지도·방·채팅 화면 위쪽 칩(`FAMLY1` `DAERI8` `+`)으로 활성 방을 즉시 바꾸고, **방마다 공유 모드·채팅·약속 장소·무전**이 따로 유지됩니다. 한 방을 나가도 보던 방이 아니면 그대로 있고, 보던 방을 나가면 다음 방으로 넘어갑니다. 방 목록 카드에 `보는 중`·남은 시간(`8시간 · 7:59:58`)·나가기가 보입니다 |
+| **인터넷 무전 (v1.1.0)** | 지도 오른쪽 아래 **꾹 눌러 말하는(PTT) 마이크 버튼**. 누르고 있는 동안만 녹음(AAC, 최대 15초)해 방 멤버에게 보내고, 받은 무전은 자동으로 이어서 재생합니다. 블루투스 이어폰·헬멧이 붙어 있으면 SCO 로 보내고, 스피커폰 상태를 복원합니다. 서버에는 최근 12개만 남기고 오래된 것은 지웁니다. 설정에서 자동 재생을 끄면 메시지를 눌러 들을 수 있습니다 |
+| **핀 아래 상시 속도 (v1.1.0)** | 핀을 **누르지 않아도** 내 점·상대방 핀의 이름표에 `홍 · 42 km/h` 처럼 속도가 늘 함께 붙습니다(네이버 지도 HTML `labelHtml` + CARTO 지도 `MemberMapView` 둘 다). 서 있는 사람은 골드 대신 회색 `정지`(언어별 번역)로 바뀌고, 300km/h 를 넘는 GPS 튐은 300 으로 자릅니다 |
 | 공유 모드 | 계속 공유(상시 백그라운드) · 1시간 · 3시간 · 8시간 · 24시간 · 일시정지(내 위치 숨기기). 시간이 끝나면 스스로 멈춤 |
 | 백그라운드 | `foregroundServiceType="location"` 포그라운드 서비스 + 계속 뜨는 알림(중지 버튼). 앱을 닫아도 공유 |
 | 정책 | 백그라운드 위치를 요청하기 전 **명시적 안내(Prominent Disclosure)** 필수, 동의 전에는 시스템 권한 창을 띄우지 않음 |
@@ -186,6 +189,10 @@ app/src/main/java/com/youngsu/pinlink/
 
 ## 검증한 것 / 못 한 것
 
+- v1.1.0 (2026-11-29) — `./gradlew lintDebug` **error 0 · warning 21**(모두 경고: 더 새 라이브러리 알림·미사용 리소스) · `assembleDebug` · `bundleRelease` 통과
+- `bash tools/logic-check/run.sh` — v1.1.0 **488 PASS / 0 FAIL** (v1.0.11 422 + 여러 방 21·RTDB 코덱 26·무전 10·핀 속도표 9)
+- `bash tools/rtdb-check/run.sh` — v1.1.0 실서버(RTDB `pinlink-live`) **26/26 통과** (뿌리 차단 401 · 방/약속/멤버 9키/채팅 `orderBy=$key`/무전 base64 저장·조회·삭제·정리)
+- `python3 tools/map-js-check/check.py` — v1.1.0 **48개 통과** (이름표 속도·내 점 라벨·라벨만 고칠 때 점이 하나인지 등 6개 추가) · `bash tools/ui-smoke/run.sh` — v1.1.0 **35개 통과**(V110PreviewTest 2개 포함)
 - `./gradlew lintDebug` 통과 (v1.0.11: error 0 · warning 55 — 그중 42건은 "더 새 라이브러리/AGP 가 있다"는 GradleDependency·AndroidGradlePluginVersion 알림) · `assembleDebug` · `bundleRelease`
 - `bash tools/logic-check/run.sh` — v1.0.11 **422 PASS / 0 FAIL** (정확도 필터 28개: 기지국 150m 경계·첫 위치 예외·2분 창 경계·정확도 모름·늦은 측정·마지막 위치 선택)
 - `bash tools/server-check/run.sh` — v1.0.11 실서버 **33/33 통과**
@@ -509,6 +516,66 @@ APK `downloads/pinlink.apk` — `aapt2 dump badging` versionCode **9** / **1.0.8
 - JVM **349 PASS** (위치 업로드 조건 15개·429 쿨다운 14개·폴링 주기 35개) · 지도 JS **33개** · Robolectric **28개** · `lintDebug`(error 0) · `assembleDebug` · `bundleRelease` 통과.
 - 실서버 검사 **33/33**(19:41 — 한도 초기화 뒤). 한도가 소진돼 있던 16:2x 에는 읽기 3건이 `429` 로 막혀 30/33 이었습니다(이번 버전의 출발점).
 - APK `downloads/pinlink.apk` — versionCode **10** / **1.0.9**, 11,285,789 B (sha256 `e78ce2ad…`), debug 서명. AAB `downloads/pinlink-release.aab` — 6,472,021 B (sha256 `21ccc524…`), Play 업로드 키(`topster-upload.jks`, CN=Topster, SHA-256 `48:CE:06:87…`) 서명 · 실제 AdMob ID 3개(앱 ID·배너·전면)만 포함하고 테스트 ID 0건.
+
+## v1.1.0 — 여러 방 · RTDB · 무전 · 핀 상시 속도 · 12개 언어 (2026-11-29)
+
+**요청**: 2026-11-27 `"방여려개들어갈수있게해줘"` · `"잊어버리지만않으면돼ㅎ"`, 같은 날 라이더용 인터넷 무전(`ㅇㅋ1번으로하자`),
+2026-11-29 `"핀클릭안해도 속도가 항상 보이게"`(지도 핀 아래 이름표), 그리고 12개 언어 원형 국기 온보딩.
+서버는 Firestore 하루 무료 한도(읽기 5만·쓰기 2만, `429 RESOURCE_EXHAUSTED`)를 없애려고 **Realtime Database** 로 옮겼습니다.
+
+### 1. 여러 방 (최대 5개)
+
+| 항목 | 내용 |
+| --- | --- |
+| 방 목록 | `core/Rooms.kt` 의 `RoomLedger` — 코드·방장·만든 시각·공유 모드·종료 시각·마지막으로 연 시각. `AppPrefs.roomsRaw` 에 JSON 으로 저장하고, v1.0.11 이전 사용자의 방 하나는 그대로 목록의 첫 방으로 옮깁니다 |
+| 전환 | 지도·방·채팅 화면 상단 칩(`RoomSwitcher`). `+` 는 방 추가(만들기/코드로 참여). 활성 방을 바꾸면 그 방의 멤버·채팅·약속·무전만 보입니다 |
+| 방마다 따로 | 공유 모드(계속/1·3·8·24시간/일시정지)·시작 시각·종료 시각·방장·내보낸 목록·안 읽은 채팅·무전을 `runtimes[code]` 로 분리 |
+| 나가기 | 보던 방을 나가면 다음 방으로, 다른 방을 나가면 보던 방 유지. 공유 중인 방이 하나도 없을 때만 포그라운드 서비스를 멈춥니다 |
+| 상한 | `RoomLedger.MAX_ROOMS = 5` — 넘으면 가장 오래전에 연 방을 버립니다(안내 문구 `rooms_full`) |
+
+### 2. Firebase Realtime Database (`pinlink-live`)
+
+- 구조: `rooms/{code}` · `rooms/{code}/members/{deviceId}`(9키: name·color·lat·lng·battery·sharing·speedKmh·staySince·at) · `rooms/{code}/messages/{key}` · `rooms/{code}/radio/{key}` · 약속은 `rooms/{code}/meeting`
+- 통신: `data/RtdbEngine.kt` — REST(`.json`, PATCH/PUT/GET/DELETE). 채팅·무전은 `orderBy="$key"&limitToLast=N` 으로 최근 것만 읽고, 키는 `PinLogic.chatDocId`(뒤집은 시각)라 **오름차순 = 최신 순서**입니다
+- 폴백: RTDB 가 404·권한으로 막히면 `Sync.switchToFirestore()` 로 이번 실행에서 Firestore REST 로 갑니다(그때 무전은 `radio-rtdb-only` 안내)
+- 보안 규칙: 뿌리(`/.json`)는 **401** 로 닫고 `rooms/{code}` 아래만 읽기/쓰기 허용 — 방 코드를 아는 사람만 그 방을 봅니다
+- 무료 한도: Spark 월 10GB 전송. Firestore 하루 한도와 달리 여러 대를 켜 둬도 하루 만에 막히지 않습니다
+
+### 3. 인터넷 무전 (PTT)
+
+- `data/Radio.kt` — `MediaRecorder`(MPEG_4/AAC, 22.05kHz·24kbps 모노, 최대 15초) → base64(최대 64만 자) → RTDB. 블루투스가 붙어 있으면 `startBluetoothSco` 로 재생, 끝나면 스피커폰 상태·SCO 를 원래대로 되돌립니다
+- `ui/PttButton.kt` — 지도 오른쪽 아래 마이크 버튼. 누르는 동안만 녹음하고 `Hold to talk` 안내, **0.35초 미만**·15초 초과는 보내지 않습니다
+- 자동 재생: 내 것이 아니고 아직 안 들은 최근 10분 안의 무전만, 한 번에 하나씩(`RadioCodec.playable`). 서버에는 최근 12개만 남기고 오래된 키를 지웁니다
+- 권한: `RECORD_AUDIO`·`MODIFY_AUDIO_SETTINGS`·`BLUETOOTH_CONNECT`, `uses-feature microphone required=false`
+
+### 4. 핀 아래 상시 속도
+
+| 지도 | 구현 |
+| --- | --- |
+| 네이버(WebView) | `naver_map.html` 의 `labelHtml`/`speedHtml` — 점 아래 이름표에 `이름 · <span class="spd">42 km/h</span>`, 정지는 `<span class="idle">정지</span>`. 라벨만 바뀌면 `textContent` 를 갱신해 **핀을 다시 그리지 않습니다**(잔상 방지) |
+| CARTO(Canvas) | `ui/widget/MemberMapView.kt` — 핀 라벨을 `PinLogic.pinLabel(name, speedKmh, stopped)` 로 만들어 이름·속도를 함께 그립니다 |
+| 공통 | `PinLogic.pinSpeedText`(42.4 → `42 km/h`, 0 → 정지 문구, 300 초과 → 300) · `PinLogic.pinLabel`(긴 이름은 10자에서 `…`) |
+
+### 5. 12개 언어 + 원형 국기
+
+- `res/values-{ko,en,ja,zh,es,pt,fr,de,id,vi,hi,ar}/strings.xml` + `xml/locales_config.xml` 12개 동기화
+- `ui/LanguagePicker.kt`(설정에서 다시 고르기)·`ui/LanguageOnboarding.kt`(첫 실행 카드): 원형 국기 drawable 13개(기기 언어 포함), 선택 시 앱을 다시 만들지 않고 미리보기 갱신, 아랍어는 RTL 배치
+- 7개 언어는 핵심 문구만 번역했습니다 — 그 항목만 `lint.xml` 에서 `MissingTranslation` 을 정보로 낮췄습니다
+
+### 6. 검증 (v1.1.0, 2026-11-29 04:3x)
+
+- `bash tools/logic-check/run.sh` — **488 PASS / 0 FAIL** (여러 방 21개: 상한·중복·전환·나가기·방마다 모드·저장/복원 / RTDB 26개: 경로·본문·이스케이프 / 무전 10개: 길이·자동 재생·정리 / 핀 속도표 9개)
+- `bash tools/rtdb-check/run.sh` — 실서버 **26/26 통과** (뿌리 401, 방 만들기·읽기, 약속 넣기·지우기(null), 멤버 9키, 채팅 `orderBy`, 무전 base64, 나가기·방 정리)
+- `python3 tools/map-js-check/check.py` — **48개 통과** · `bash tools/ui-smoke/run.sh` — **35개 통과** (여러 방 칩·무전 버튼·12개 국기 카드 미리보기 2개 포함)
+- `./gradlew lintDebug` — **error 0 · warning 21** · `assembleDebug` · `bundleRelease` 통과
+- APK `downloads/pinlink.apk` — versionCode **13** / **1.1.0**, 11,603,950 B (sha256 `2cb8ed33…`), debug 서명. AAB `downloads/pinlink-release.aab` — 6,618,444 B (sha256 `a562bca5…`), Play 업로드 키(`topster-upload.jks`, CN=Topster, SHA-256 `48:CE:06:87…`) 서명 · AdMob **실제 ID 3개만**(앱 ID `…~3545667688`, 배너 `…/2875196806`, 전면 `…/1562115134`), 테스트 ID 0건
+- 미리보기: `downloads/pinlink-v110-map.png`(방 칩·무전 버튼), `pinlink-v110-rooms.png`(여러 방 목록), `pinlink-v110-language.png`(12개 국기), `pinlink-v110-settings.png`(무전 설정)
+
+### 7. 못 한 것 / 남은 것
+
+- Robolectric 은 WebView 지도를 그리지 않아 **핀 위 이름표의 실제 모양**은 미리보기 PNG 에 안 나옵니다 — JS 검사가 `42 km/h` 라벨 HTML 을 확인하고, 실기기 확인이 필요합니다
+- 블루투스 헬멧·이어폰에서의 SCO 재생과 무전 음질은 실기기에서만 확인할 수 있습니다
+- Play 콘솔 업로드는 사용자가 `pinlink-release.aab` 로 진행합니다
 
 ## v1.0.11 — 정밀 융합 위치 · 기지국 튐 방지 (2026-11-28)
 

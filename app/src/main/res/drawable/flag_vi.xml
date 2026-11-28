@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 원형 국기 — 첫 실행 언어 카드·설정에서 쓰는 vi (v1.1.0) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group>
+        <clip-path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" />
+        <path android:pathData="M0,0 L48,0 L48,48 L0,48 Z" android:fillColor="#FFDA251D" />
+        <path android:pathData="M24,13 L26.70,20.28 L34.46,20.60 L28.37,25.42 L30.47,32.90 L24,28.60 L17.53,32.90 L19.63,25.42 L13.54,20.60 L21.30,20.28 Z" android:fillColor="#FFFFCD00" />
+    </group>
+    <path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF" android:strokeWidth="1.5" />
+</vector>

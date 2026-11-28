@@ -215,4 +215,35 @@
     <string name="settings_diag_gps_none">Sin señal GPS — aún no ha llegado la ubicación</string>
     <string name="settings_diag_refresh">Obtener mi ubicación ahora</string>
     <string name="settings_diag_refreshed">Ubicación actualizada</string>
+
+    <!-- Varias salas · walkie-talkie (v1.1.0) -->
+    <string name="rooms_title">Mis salas</string>
+    <string name="rooms_add">Añadir sala</string>
+    <string name="rooms_add_body">Únete a otra sala con un código o crea una nueva. La sala de casa y la del trabajo pueden quedar abiertas a la vez.</string>
+    <string name="rooms_full">Puedes mantener hasta %1$d salas. Sal de una primero.</string>
+    <string name="rooms_switched">Cambiado a la sala %1$s</string>
+    <string name="rooms_active">Viendo</string>
+    <string name="rooms_view">Ver</string>
+    <string name="rooms_leave">Salir de esta sala</string>
+    <string name="rooms_leave_body">¿Salir de la sala %1$s? Tu chincheta desaparece solo de esa sala.</string>
+    <string name="radio_section">Walkie-talkie</string>
+    <string name="radio_button">Pulsa para hablar</string>
+    <string name="radio_press_hint">Mantén pulsado para hablar</string>
+    <string name="radio_talking">Hablando…</string>
+    <string name="radio_sending">Enviando…</string>
+    <string name="radio_hearing">Escuchando…</string>
+    <string name="radio_sent">Mensaje de voz enviado</string>
+    <string name="radio_failed">No se pudo enviar el mensaje de voz. Inténtalo otra vez.</string>
+    <string name="radio_too_short">Mantén el botón un poco más para hablar</string>
+    <string name="radio_unavailable">El walkie-talkie necesita el servidor. Revisa tu conexión.</string>
+    <string name="radio_unavailable_short">Walkie-talkie sin conexión</string>
+    <string name="radio_mic_denied">Permite el micrófono para usar el walkie-talkie.</string>
+    <string name="radio_mic_ready">Micrófono listo: mantén el botón para hablar</string>
+    <string name="radio_autoplay">Reproducir la voz recibida automáticamente</string>
+    <string name="radio_autoplay_desc">Si lo desactivas, toca el mensaje en la sala para oírlo.</string>
+    <string name="radio_recent">Voz reciente</string>
+    <string name="radio_empty">Aún no hay mensajes de voz. Mantén el botón para saludar.</string>
+    <string name="radio_play">Reproducir</string>
+    <string name="radio_length">%1$s s</string>
+    <string name="radio_privacy_note">La voz se graba solo mientras mantienes el botón y se borra a los pocos minutos.</string>
 </resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink ar — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">اختر لغتك</string>
+    <string name="onboarding_language_sub">سيستخدم PinLink هذه اللغة. يمكنك تغييرها في أي وقت.</string>
+    <string name="onboarding_start">ابدأ</string>
+    <string name="language_system">اتباع لغة الجهاز</string>
+    <string name="tab_map">الخريطة</string>
+    <string name="tab_room">الغرفة</string>
+    <string name="tab_chat">الدردشة</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="btn_create_room">إنشاء غرفة</string>
+    <string name="btn_join_room">الانضمام برمز</string>
+    <string name="share_always">دائمًا</string>
+    <string name="share_1h">ساعة واحدة</string>
+    <string name="share_3h">3 ساعات</string>
+    <string name="share_8h">8 ساعات</string>
+    <string name="share_24h">24 ساعة</string>
+    <string name="share_paused">إخفاء موقعي</string>
+    <string name="sharing_live">تتم المشاركة الآن</string>
+    <string name="sharing_paused">مخفي</string>
+    <string name="state_moving">يتحرك</string>
+    <string name="state_stopped">متوقف</string>
+    <string name="speed_kmh">%1$d كم/س</string>
+    <string name="speed_idle">متوقف</string>
+    <string name="chat_title">دردشة الغرفة</string>
+    <string name="chat_hint">أرسل رسالة إلى الغرفة</string>
+    <string name="chat_send">إرسال</string>
+    <string name="rooms_title">غرفي</string>
+    <string name="rooms_add">إضافة غرفة</string>
+    <string name="rooms_active">قيد العرض</string>
+    <string name="rooms_view">عرض</string>
+    <string name="rooms_leave">مغادرة هذه الغرفة</string>
+    <string name="radio_talking">يتحدث…</string>
+    <string name="radio_hearing">يستمع…</string>
+    <string name="radio_sent">تم إرسال الرسالة الصوتية</string>
+    <string name="radio_autoplay">تشغيل الرسائل الصوتية الواردة تلقائيًا</string>
+    <string name="map_recenter">موقعي</string>
+    <string name="btn_meeting_pin">نقطة اللقاء</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="leave">مغادرة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="close">إغلاق</string>
+    <string name="members_title">في هذه الغرفة</string>
+    <string name="room_code_title">رمز الغرفة</string>
+    <string name="status_sharing">تتم المشاركة</string>
+    <string name="status_hidden">مخفي</string>
+    <string name="toast_joined">انضممت إلى الغرفة</string>
+</resources>

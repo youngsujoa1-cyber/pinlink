@@ -215,4 +215,35 @@
     <string name="settings_diag_gps_none">GPS 수신 없음 — 아직 위치를 받지 못했어요</string>
     <string name="settings_diag_refresh">지금 위치 다시 받기</string>
     <string name="settings_diag_refreshed">위치를 새로 받아 왔어요</string>
+
+    <!-- 여러 방 · 무전 (v1.1.0) -->
+    <string name="rooms_title">내 방</string>
+    <string name="rooms_add">방 추가</string>
+    <string name="rooms_add_body">코드로 다른 방에 들어가거나 새 방을 만들어요. 가족방과 대리방을 동시에 열어 둘 수 있어요.</string>
+    <string name="rooms_full">한 번에 최대 %1$d개 방까지 함께 둘 수 있어요. 먼저 하나를 나가 주세요.</string>
+    <string name="rooms_switched">%1$s 방으로 바꿨어요</string>
+    <string name="rooms_active">보고 있는 중</string>
+    <string name="rooms_view">보기</string>
+    <string name="rooms_leave">이 방 나가기</string>
+    <string name="rooms_leave_body">%1$s 방을 나갈까요? 그 방에서만 내 핀이 사라져요.</string>
+    <string name="radio_section">무전</string>
+    <string name="radio_button">무전 (꾹 눌러 말하기)</string>
+    <string name="radio_press_hint">꾹 눌러 말하기</string>
+    <string name="radio_talking">말하는 중…</string>
+    <string name="radio_sending">보내는 중…</string>
+    <string name="radio_hearing">듣는 중…</string>
+    <string name="radio_sent">음성을 보냈어요</string>
+    <string name="radio_failed">음성을 보내지 못했어요. 다시 해 주세요.</string>
+    <string name="radio_too_short">조금 더 길게 눌러 말해 주세요</string>
+    <string name="radio_unavailable">무전은 실시간 서버에 연결돼야 쓸 수 있어요. 연결을 확인해 주세요.</string>
+    <string name="radio_unavailable_short">무전 연결 안 됨</string>
+    <string name="radio_mic_denied">무전을 쓰려면 마이크를 허용해 주세요.</string>
+    <string name="radio_mic_ready">마이크 준비됐어요 — 꾹 눌러 말하세요</string>
+    <string name="radio_autoplay">받은 음성 자동 재생</string>
+    <string name="radio_autoplay_desc">끄면 방에서 음성을 눌러 들어요.</string>
+    <string name="radio_recent">최근 음성</string>
+    <string name="radio_empty">아직 음성이 없어요. 무전 버튼을 꾹 눌러 인사해 보세요.</string>
+    <string name="radio_play">재생</string>
+    <string name="radio_length">%1$s초</string>
+    <string name="radio_privacy_note">음성은 버튼을 누르고 있는 동안만 녹음되고 몇 분 뒤 사라져요.</string>
 </resources>

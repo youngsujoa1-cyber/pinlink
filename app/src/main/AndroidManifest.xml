@@ -16,8 +16,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- 무전(PTT) — 버튼을 누르고 있는 동안만 녹음한다 (v1.1.0) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 무전 재생을 블루투스 이어폰·헬멧(SCO)으로 보낼 때 -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <uses-feature
         android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
 
     <application

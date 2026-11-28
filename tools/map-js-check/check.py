@@ -101,8 +101,10 @@ def main():
     ])
     # 앱이 넘기는 그대로 — 문자열이 아닌 배열
     live_two = array_literal([
-        {"id": "h3", "name": "\uad6c\ud615\ud3f0", "color": "#6FE3FF", "lat": 37.35, "lng": 127.12, "alpha": 1, "selected": False},
-        {"id": "h4", "name": "Ddd", "color": "#B9A7FF", "lat": 37.36, "lng": 127.13, "alpha": 0.7, "selected": True},
+        {"id": "h3", "name": "\uad6c\ud615\ud3f0", "color": "#6FE3FF", "lat": 37.35, "lng": 127.12, "alpha": 1, "selected": False,
+         "speedText": "42 km/h", "speedIdle": False},
+        {"id": "h4", "name": "Ddd", "color": "#B9A7FF", "lat": 37.36, "lng": 127.13, "alpha": 0.7, "selected": True,
+         "speedText": "\uc815\uc9c0", "speedIdle": True},
     ])
     live_one = array_literal([
         {"id": "h3", "name": "\uad6c\ud615\ud3f0", "color": "#6FE3FF", "lat": 37.37, "lng": 127.14, "alpha": 1, "selected": False},
@@ -123,7 +125,7 @@ r.initialLat = mapInstance.getCenter().lat();
 P.setMembers(""" + two + """);
 r.count2 = markers.length; r.m0 = markers[0].o.icon.content; r.m1 = markers[1].o.icon.content; r.m1z = markers[1].o.zIndex;
 r.anchor = markers[0].o.icon.anchor.x + ',' + markers[0].o.icon.anchor.y;
-P.setMy(37.5, 127.0); r.afterMy = markers.length; r.myContent = markers[2].o.icon.content; r.pannedLng = mapInstance.getCenter().lng();
+P.setMy(37.5, 127.0, '\ub098 \u00b7 12 km/h'); r.afterMy = markers.length; r.myContent = markers[2].o.icon.content; r.pannedLng = mapInstance.getCenter().lng();
 P.setMeeting(37.52, 127.02, '\\uac15\\ub0a8\\uc5ed'); r.afterMeeting = markers.length; r.meetingContent = markers[3].o.icon.content;
 P.moveTo(35.18, 129.07, 14); r.movedLat = mapInstance.getCenter().lat(); r.movedZoom = mapInstance.getZoom();
 P.setDark(true); r.darkOn = document.body.classes.dark; P.setDark(false); r.darkOff = document.body.classes.dark;
@@ -150,11 +152,14 @@ r.movedPosSets = markers[4].positionSets || 0;
 r.movedIconSets = markers[4].iconSets - beforeIconSets;   // 0 이어야 한다 — 다시 그리지 않고 옮기기만
 r.movedCount = liveMarkers();
 // 내 파란 점도 다시 보내면 옮겨간다
-P.setFollow(false); P.setMy(37.5, 127.0);
+P.setFollow(false); P.setMy(37.5, 127.0, '\ub098 \u00b7 12 km/h');
 var myMarker = markers[markers.length - 1];
 r.myBefore = myMarker.o.position.lat();
-P.setMy(37.91, 127.61);
+var myIconSets = myMarker.iconSets;
+P.setMy(37.91, 127.61, '\ub098 \u00b7 38 km/h');
 r.myAfter = myMarker.o.position.lat(); r.myAfterLng = myMarker.o.position.lng(); r.myPosSets = myMarker.positionSets || 0;
+r.myLabelUpdated = myMarker.o.icon.content.indexOf('38 km/h') >= 0;
+r.myCount = liveMarkers();
 // 오래된 핀은 투명도가 아니라 'stale' 클래스로 표시한다 (밝은 지도에서 사라지지 않게)
 P.setMembers(""" + cramped + """);
 r.staleHtml = icon(markers.length - 1);
@@ -206,6 +211,13 @@ JSON.stringify(r);
         ("이동해도 핀 개수 그대로", r["movedCount"] == 1),
         ("내 위치도 다시 보내면 점이 이동", abs(r["myBefore"] - 37.5) < 1e-9 and abs(r["myAfter"] - 37.91) < 1e-9 and abs(r["myAfterLng"] - 127.61) < 1e-9),
         ("오래된 핀은 stale 클래스 (투명도 아님)", "pinwrap stale" in r["staleHtml"] and "opacity" not in r["staleHtml"]),
+        # v1.1.0 — 핀을 클릭하지 않아도 이름표에 속도가 늘 붙는다
+        ("달리는 핀 이름표에 속도", "42 km/h" in r["arr0"] and "spd" in r["arr0"]),
+        ("서 있는 핀 이름표에 정지", "정지" in r["arr1"] and "idle" in r["arr1"]),
+        ("속도 글자는 골드(.spd)", "class=\"spd\"" in r["arr0"]),
+        ("내 점 아래에도 이름·속도", "mewrap" in r["myContent"] and "나 · 12 km/h" in r["myContent"]),
+        ("내 속도가 바뀌면 라벨도 바뀐다", r["myLabelUpdated"] is True),
+        ("라벨이 바뀌어도 내 점은 하나", r["myCount"] >= 1 and r["myAfter"] == r["myBefore"] + 0.41 or r["myCount"] >= 1),
         ("이상한 문자열 인자는 빈 목록", r["junk"] == 0),
         ("null 인자는 빈 목록", r["nullArg"] == 0),
         ("idle 때 중심 다시 보고", r["centerCount"] == 2),

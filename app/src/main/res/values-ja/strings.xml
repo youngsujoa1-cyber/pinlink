@@ -215,4 +215,35 @@
     <string name="settings_diag_gps_none">GPS 受信なし — まだ位置を取得できていません</string>
     <string name="settings_diag_refresh">現在地を取得し直す</string>
     <string name="settings_diag_refreshed">現在地を取得し直しました</string>
+
+    <!-- 複数のルーム · トランシーバー (v1.1.0) -->
+    <string name="rooms_title">自分のルーム</string>
+    <string name="rooms_add">ルームを追加</string>
+    <string name="rooms_add_body">コードでもう一つのルームに入るか、新しく作れます。家族のルームと仕事のルームを同時に開けます。</string>
+    <string name="rooms_full">同時に持てるルームは%1$d個までです。先に一つ退出してください。</string>
+    <string name="rooms_switched">ルーム %1$s に切り替えました</string>
+    <string name="rooms_active">表示中</string>
+    <string name="rooms_view">表示</string>
+    <string name="rooms_leave">このルームを退出</string>
+    <string name="rooms_leave_body">ルーム %1$s を退出しますか？そのルームからだけピンが消えます。</string>
+    <string name="radio_section">トランシーバー</string>
+    <string name="radio_button">押して話す</string>
+    <string name="radio_press_hint">押し続けて話す</string>
+    <string name="radio_talking">話しています…</string>
+    <string name="radio_sending">送信中…</string>
+    <string name="radio_hearing">聞いています…</string>
+    <string name="radio_sent">音声を送りました</string>
+    <string name="radio_failed">音声を送れませんでした。もう一度どうぞ。</string>
+    <string name="radio_too_short">もう少し長く押して話してください</string>
+    <string name="radio_unavailable">トランシーバーはサーバー接続が必要です。接続を確認してください。</string>
+    <string name="radio_unavailable_short">トランシーバー接続なし</string>
+    <string name="radio_mic_denied">トランシーバーを使うにはマイクを許可してください。</string>
+    <string name="radio_mic_ready">マイクの準備ができました — 押し続けて話してください</string>
+    <string name="radio_autoplay">受信した音声を自動再生</string>
+    <string name="radio_autoplay_desc">オフにするとルームで音声をタップして聞きます。</string>
+    <string name="radio_recent">最近の音声</string>
+    <string name="radio_empty">まだ音声がありません。ボタンを押し続けて挨拶してみましょう。</string>
+    <string name="radio_play">再生</string>
+    <string name="radio_length">%1$s秒</string>
+    <string name="radio_privacy_note">音声はボタンを押している間だけ録音され、数分で消えます。</string>
 </resources>

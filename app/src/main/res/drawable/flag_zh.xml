@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 원형 국기 — 첫 실행 언어 카드·설정에서 쓰는 zh (v1.1.0) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group>
+        <clip-path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" />
+        <path android:pathData="M0,0 L48,0 L48,48 L0,48 Z" android:fillColor="#FFDE2910" />
+        <path android:pathData="M24,13 L26.70,20.28 L34.46,20.60 L28.37,25.42 L30.47,32.90 L24,28.60 L17.53,32.90 L19.63,25.42 L13.54,20.60 L21.30,20.28 Z" android:fillColor="#FFFFDE00" />
+        <path android:pathData="M35,9 C36.7,9 38,10.3 38,12 C38,13.7 36.7,15 35,15 C33.3,15 32,13.7 32,12 C32,10.3 33.3,9 35,9 Z" android:fillColor="#FFFFDE00" />
+        <path android:pathData="M40,19 C41.7,19 43,20.3 43,22 C43,23.7 41.7,25 40,25 C38.3,25 37,23.7 37,22 C37,20.3 38.3,19 40,19 Z" android:fillColor="#FFFFDE00" />
+    </group>
+    <path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF" android:strokeWidth="1.5" />
+</vector>

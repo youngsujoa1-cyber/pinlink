@@ -58,21 +58,25 @@
   /* 오래 갱신되지 않은 핀 — 투명도 대신 채도를 낮춰 '멈춘 핀'임을 알린다 */
   .pinwrap.stale .bubble, .pinwrap.stale .tail { filter: saturate(.30) brightness(.82); }
 
-  /* 점 아래 이름표 (멤버·약속 장소 공용) */
+  /* 점 아래 이름표 (멤버·약속 장소 공용) — v1.1.0 부터 속도가 늘 함께 붙는다 */
   .label {
     position: absolute; left: 0; top: 5px; transform: translateX(-50%);
-    max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: rgba(8, 15, 26, .94); color: #FFFFFF; font-weight: 700;
     font-size: 11.5px; line-height: 15px; padding: 3px 8px; border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, .22);
     box-shadow: 0 2px 6px rgba(0, 0, 0, .40);
   }
+  .label .spd { color: #E5C158; }
+  .label .idle { color: #A6B1C2; font-weight: 600; }
 
-  /* ── 내 위치: 파란 점 + 옅은 물결 ── */
+  /* ── 내 위치: 파란 점 + 옅은 물결 + 아래 이름·속도표 ── */
   .mewrap { position: relative; width: 1px; height: 1px; }
   .mewrap .halo { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(37, 99, 235, .28); }
   .mewrap .ring { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, .40); }
   .mewrap .dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #2563EB; }
+  /* v1.1.0 — 내 점 아래에도 이름·속도표를 늘 띄운다 */
+  .mewrap .label { top: 13px; border-color: rgba(37, 99, 235, .55); }
 
   /* ── 약속 장소: 민트 깃발 ── */
   .flagwrap { position: relative; width: 1px; height: 1px; }
@@ -119,6 +123,7 @@
   var pending = [];
   var memberMarkers = {};
   var myMarker = null;
+  var myLabel = '';
   var meetingMarker = null;
   var lastMy = null;
   var lastTapId = '';
@@ -135,6 +140,24 @@
   function trimLabel(value) {
     var text = String(value == null ? '' : value);
     return text.length > 14 ? text.slice(0, 13) + '…' : text;
+  }
+
+  /*
+   * 이름표 글자 — **이름 · 속도** (v1.1.0)
+   *
+   * 속도는 앱이 미리 번역해 `speedText` 로 넘긴다(`42 km/h` / `정지` / `stopped` …). 지도는
+   * 그 글자를 그대로 붙이기만 하므로 12개 언어에서도 같은 규칙으로 보인다.
+   * 서 있는 사람은 속도 대신 앱이 정한 '정지' 문구가 골드 대신 회색으로 붙는다.
+   */
+  function speedHtml(member) {
+    var speed = String(member.speedText == null ? '' : member.speedText).trim();
+    if (!speed) return '';
+    var moving = !member.speedIdle;
+    return ' · <span class="' + (moving ? 'spd' : 'idle') + '">' + escapeHtml(speed) + '</span>';
+  }
+
+  function labelHtml(member) {
+    return escapeHtml(trimLabel(member.name)) + speedHtml(member);
   }
 
   function fail(reason) { call('onFailure', String(reason || 'error')); }
@@ -177,7 +200,7 @@
       ' style="--c:' + escapeHtml(color) + '">' +
       '<div class="bubble">' + escapeHtml(initial) + '</div>' +
       '<div class="tail"></div>' +
-      '<div class="label">' + escapeHtml(trimLabel(member.name)) + '</div>' +
+      '<div class="label">' + labelHtml(member) + '</div>' +
       '</div>';
   }
 
@@ -218,7 +241,7 @@
       var label = el.children ? el.children[el.children.length - 1] : null;
       var initial = (String(member.name || '?').trim().charAt(0) || '?').toUpperCase();
       if (bubble && bubble.innerHTML !== undefined) bubble.innerHTML = escapeHtml(initial);
-      if (label && label.innerHTML !== undefined) label.innerHTML = escapeHtml(trimLabel(member.name));
+      if (label && label.innerHTML !== undefined) label.innerHTML = labelHtml(member);
     }
   }
 
@@ -272,24 +295,37 @@
     sweepPins(seen);
   }
 
-  function applyMy(lat, lng) {
+  function applyMy(lat, lng, labelText) {
     if (!map) return;
     lastMy = { lat: lat, lng: lng };
     var position = new naver.maps.LatLng(lat, lng);
+    var html = '<div class="mewrap"><div class="halo"></div><div class="ring"></div><div class="dot"></div>' +
+      (labelText ? '<div class="label">' + escapeHtml(labelText) + '</div>' : '') +
+      '</div>';
     if (!myMarker) {
       myMarker = new naver.maps.Marker({
         position: position,
         map: map,
         zIndex: 300,
         icon: {
-          content: '<div class="mewrap"><div class="halo"></div><div class="ring"></div><div class="dot"></div></div>',
+          content: html,
           size: new naver.maps.Size(1, 1),
           anchor: new naver.maps.Point(0, 0)
         }
       });
+      myLabel = labelText || '';
     } else {
       // 내 파란 점도 측정이 올 때마다 실제로 옮긴다 (v1.0.10)
       myMarker.setPosition(position);
+      // 속도는 1초마다 바뀌므로 아이콘을 새로 만들지 않고 이름표 글자만 바꾼다 (v1.1.0)
+      if (labelText && labelText !== myLabel) {
+        myLabel = labelText;
+        var nodes = myMarker.getElement ? myMarker.getElement() : null;
+        var label = null;
+        if (nodes && nodes.querySelector) label = nodes.querySelector('.label');
+        if (label) label.innerHTML = escapeHtml(labelText);
+        else myMarker.setIcon({ content: html, size: new naver.maps.Size(1, 1), anchor: new naver.maps.Point(0, 0) });
+      }
     }
     if (follow) centerOn(lat, lng, null);
   }
@@ -429,10 +465,11 @@
       if (!Array.isArray(list)) list = [];
       run(function () { applyMembers(list); });
     },
-    setMy: function (lat, lng) { run(function () { applyMy(lat, lng); }); },
+    setMy: function (lat, lng, labelText) { run(function () { applyMy(lat, lng, labelText || ''); }); },
     clearMy: function () {
       run(function () {
         if (myMarker) { myMarker.setMap(null); myMarker = null; }
+        myLabel = '';
         lastMy = null;
       });
     },

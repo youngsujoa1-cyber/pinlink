@@ -94,6 +94,19 @@ class AppPrefs private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_DISCLOSURE, false)
         set(value) = prefs.edit().putBoolean(KEY_DISCLOSURE, value).apply()
 
+    /**
+     * 참여 중인 방 목록 (v1.1.0) — [com.youngsu.pinlink.core.RoomLedger.encode] 형식.
+     * 방마다 공유 모드·종료 시각이 함께 남는다.
+     */
+    var roomsRaw: String
+        get() = prefs.getString(KEY_ROOMS, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_ROOMS, value).apply()
+
+    /** 받은 무전을 자동으로 재생할지 (라이더는 켜 두는 편이 편하다) */
+    var radioAutoPlay: Boolean
+        get() = prefs.getBoolean(KEY_RADIO_AUTOPLAY, true)
+        set(value) = prefs.edit().putBoolean(KEY_RADIO_AUTOPLAY, value).apply()
+
     fun clearRoom() {
         prefs.edit()
             .remove(KEY_ROOM)
@@ -103,6 +116,12 @@ class AppPrefs private constructor(context: Context) {
             .putLong(KEY_EXPIRES_AT, 0L)
             .putString(KEY_MODE, ShareMode.ALWAYS.id)
             .apply()
+    }
+
+    /** 모든 방을 잊는다 (설정 → 모든 방 나가기) */
+    fun clearRooms() {
+        prefs.edit().remove(KEY_ROOMS).apply()
+        clearRoom()
     }
 
     companion object {
@@ -121,6 +140,8 @@ class AppPrefs private constructor(context: Context) {
         private const val KEY_STARTED_AT = "started_at"
         private const val KEY_EXPIRES_AT = "expires_at"
         private const val KEY_DISCLOSURE = "disclosure_accepted"
+        private const val KEY_ROOMS = "rooms"
+        private const val KEY_RADIO_AUTOPLAY = "radio_autoplay"
 
         @Volatile private var instance: AppPrefs? = null
 

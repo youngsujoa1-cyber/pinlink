@@ -9,6 +9,7 @@ import com.youngsu.pinlink.core.Fix
 import com.youngsu.pinlink.core.MeetingPoint
 import com.youngsu.pinlink.core.Member
 import com.youngsu.pinlink.core.PinLogic
+import com.youngsu.pinlink.core.RadioClip
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -132,6 +133,25 @@ interface SyncEngine {
     fun messages(code: String, limit: Int, onDone: (List<ChatMessage>?, SyncFault?) -> Unit)
 
     fun leave(code: String, deviceId: String)
+
+    // ------------------------------------------------------- 무전 (v1.1.0)
+
+    /**
+     * 짧은 음성 클립을 방 멤버에게 보낸다.
+     * 기본 구현은 '지원하지 않음' — Firestore 로 돌아간 경우(하이브리드 폴백)에는
+     * 무전이 RTDB 에만 있으므로 화면이 그 사실을 안내한다.
+     */
+    fun sendRadio(code: String, clip: RadioClip, onDone: (SyncFault?) -> Unit) {
+        onDone(SyncFault(SyncFailure.BAD_REQUEST, 0, "radio-rtdb-only"))
+    }
+
+    /** 최근 무전 — 최신 순서 */
+    fun radioClips(code: String, limit: Int, onDone: (List<RadioClip>?, SyncFault?) -> Unit) {
+        onDone(emptyList(), null)
+    }
+
+    /** 오래된 무전 정리 (아무것도 하지 않는 기본 구현) */
+    fun trimRadio(code: String, keep: Int) {}
 }
 
 /**
@@ -656,12 +676,39 @@ class DemoEngine : SyncEngine {
     }
 }
 
-/** 앱이 쓰는 통로 하나 — 키가 있으면 실서버, 없으면 데모 */
+/** 앱이 쓰는 통로 하나 — RTDB(기본) → Firestore(폴백) → 데모
+ *
+ * v1.1.0: 무료 한도가 큰 **Realtime Database** 를 기본으로 쓰고,
+ * 그 데이터베이스가 없거나 막히면(404·권한) 이번 실행에서 Firestore 로 갈아탄다.
+ * 키가 아예 없는 빌드는 예전처럼 데모 모드다.
+ */
 object Sync {
-    val engine: SyncEngine by lazy {
+
+    @Volatile private var engineRef: SyncEngine? = null
+
+    val engine: SyncEngine
+        get() = engineRef ?: createEngine()
+
+    private fun createEngine(): SyncEngine = synchronized(this) {
+        engineRef ?: buildEngine().also { engineRef = it }
+    }
+
+    private fun buildEngine(): SyncEngine {
         val key = BuildConfig.FIREBASE_API_KEY
-        if (key.isBlank()) DemoEngine()
-        else CloudEngine(BuildConfig.FIREBASE_PROJECT_ID, key)
+        if (key.isBlank()) return DemoEngine()
+        val rtdb = BuildConfig.RTDB_URL.trim()
+        if (rtdb.isEmpty()) return CloudEngine(BuildConfig.FIREBASE_PROJECT_ID, key)
+        return RtdbEngine(rtdb, "").also { engine ->
+            engine.onUnavailable = { switchToFirestore() }
+        }
+    }
+
+    /** RTDB 를 쓸 수 없게 되었을 때 Firestore 로 되돌린다 (그 뒤로는 이번 실행 내내 Firestore) */
+    private fun switchToFirestore() {
+        synchronized(this) {
+            if (engineRef is CloudEngine) return
+            engineRef = CloudEngine(BuildConfig.FIREBASE_PROJECT_ID, BuildConfig.FIREBASE_API_KEY)
+        }
     }
 
     val isDemo: Boolean get() = engine.demo || BuildConfig.FIREBASE_API_KEY.isBlank()
@@ -670,4 +717,7 @@ object Sync {
 
     /** 서버에 붙어 있는가 (데모면 false) */
     val isLive: Boolean get() = !isDemo
+
+    /** 지금 Realtime Database 로 돌고 있는가 (설정의 동기화 진단에 보여 준다) */
+    val isRtdb: Boolean get() = engine is RtdbEngine
 }

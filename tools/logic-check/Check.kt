@@ -6,6 +6,11 @@ import com.youngsu.pinlink.core.MeetingPoint
 import com.youngsu.pinlink.core.Member
 import com.youngsu.pinlink.core.PinLogic
 import com.youngsu.pinlink.core.PinColors
+import com.youngsu.pinlink.core.RadioClip
+import com.youngsu.pinlink.core.RadioCodec
+import com.youngsu.pinlink.core.RoomEntry
+import com.youngsu.pinlink.core.RoomLedger
+import com.youngsu.pinlink.core.RtdbCodec
 import com.youngsu.pinlink.core.ShareMode
 import com.youngsu.pinlink.map.MapRegion
 import com.youngsu.pinlink.map.MapSource
@@ -58,6 +63,10 @@ fun main() {
     codeChecks()
     durationChecks()
     distanceChecks()
+    roomLedgerChecks()
+    rtdbChecks()
+    radioChecks()
+    pinSpeedLabelChecks()
     motionChecks()
     speedChecks()
     stayChecks()
@@ -918,4 +927,150 @@ fun colorChecks() {
     expectTrue("gray becomes dark enough ($gray)", PinColors.channelSpread(gray) < 40)
     val hsl = PinColors.toHsl(255, 46, 99)
     expectNear("rose hue", hsl[0], 344.0, 4.0)
+}
+
+
+// ---------------------------------------------------------------- 여러 방 (v1.1.0)
+
+fun roomLedgerChecks() {
+    val now = 1_800_000_000_000L
+    val a = RoomEntry("AAAAAA", owner = true, hostId = "dev1", createdAt = now, shareMode = ShareMode.ALWAYS, startedAt = now, openedAt = now)
+    val b = RoomEntry("BBBBBB", shareMode = ShareMode.PAUSED, openedAt = now - 1000)
+    var list = RoomLedger.add(emptyList(), a)
+    list = RoomLedger.add(list, b)
+    expect("방 두 개를 함께 기억", list.size, 2)
+    expect("새 방이 목록 앞", list.first().code, "BBBBBB")
+
+    // 같은 코드를 다시 더하면 중복 없이 새 값으로
+    list = RoomLedger.add(list, b.copy(shareMode = ShareMode.HOUR_8))
+    expect("같은 방은 중복되지 않는다", list.count { it.code == "BBBBBB" }, 1)
+    expect("다시 더하면 값이 바뀐다", list.first().shareMode, ShareMode.HOUR_8)
+
+    // 최대 개수를 넘으면 가장 오래 열지 않은 방을 버린다
+    var many = emptyList<RoomEntry>()
+    for (i in 1..RoomLedger.MAX_ROOMS + 2) {
+        many = RoomLedger.add(many, RoomEntry("ROOM%02d".format(i), openedAt = now + i))
+    }
+    expect("방은 최대 5개까지만", many.size, RoomLedger.MAX_ROOMS)
+    expect("가장 최근에 연 방이 남는다", many.first().code, "ROOM07")
+
+    // 나가기 — 보던 방을 나가면 다음 방으로
+    val left = RoomLedger.activeAfterRemove(list, "BBBBBB", "BBBBBB")
+    expect("보던 방을 나가면 다른 방으로", left, "AAAAAA")
+    expect("다른 방을 나가면 보던 방 그대로", RoomLedger.activeAfterRemove(list, "AAAAAA", "BBBBBB"), "BBBBBB")
+    expect("마지막 방을 나가면 빈 코드", RoomLedger.activeAfterRemove(listOf(a), "AAAAAA", "AAAAAA"), "")
+
+    // 전환 — 없는 코드로는 바뀌지 않는다
+    expect("있는 방으로 전환", RoomLedger.switchTo(list, "AAAAAA", "BBBBBB"), "AAAAAA")
+    expect("없는 방으로 전환하면 그대로", RoomLedger.switchTo(list, "ZZZZZZ", "BBBBBB"), "BBBBBB")
+
+    // 방마다 다른 공유 모드 — 시간 제한은 그 방만
+    val withMode = RoomLedger.withMode(list, "AAAAAA", ShareMode.HOUR_3, now)
+    val target = withMode.first { it.code == "AAAAAA" }
+    expect("그 방만 모드가 바뀐다", target.shareMode, ShareMode.HOUR_3)
+    expect("다른 방은 그대로", withMode.first { it.code == "BBBBBB" }.shareMode, ShareMode.HOUR_8)
+    expect("시간 제한은 지금부터 센다", target.expiresAt, now + 3 * 3_600_000L)
+    expect("공유 중인 방만 위치를 올린다", RoomLedger.sharingCodes(withMode, now + 1000L), listOf("BBBBBB", "AAAAAA"))
+    expect("시간이 끝난 방은 공유 목록에서 빠진다", RoomLedger.sharingCodes(withMode, now + 3 * 3_600_000L), listOf("BBBBBB"))
+    expect("만료된 방을 찾아낸다", RoomLedger.expired(withMode, now + 3 * 3_600_000L).map { it.code }, listOf("AAAAAA"))
+
+    // 방장 판정
+    val mine = RoomEntry("CCCCCC", owner = true, hostId = "")
+    expectTrue("옛 방은 만든 기기가 방장", RoomLedger.isHost(mine, "dev1"))
+    expectTrue("남이 만든 옛 방은 방장이 아니다", !RoomLedger.isHost(RoomEntry("DDDDDD"), "dev1"))
+    expectTrue("새 방은 hostDeviceId 로 판정", RoomLedger.isHost(RoomEntry("EEEEEE", hostId = "dev1"), "dev1"))
+    expectTrue("방장이 아니면 아니다", !RoomLedger.isHost(RoomEntry("EEEEEE", hostId = "dev1"), "dev2"))
+
+    // 저장 문자열 — 껐다 켜도 방마다 모드가 살아 있다
+    val encoded = RoomLedger.encode(withMode)
+    val decoded = RoomLedger.decode(encoded)
+    expect("저장했다 읽으면 방 수가 같다", decoded.size, withMode.size)
+    expect("저장했다 읽으면 코드가 같다", decoded.map { it.code }, withMode.map { it.code })
+    expect("저장했다 읽으면 모드가 같다", decoded.first { it.code == "AAAAAA" }.shareMode, ShareMode.HOUR_3)
+    expect("저장했다 읽으면 종료 시각이 같다", decoded.first { it.code == "AAAAAA" }.expiresAt, now + 3 * 3_600_000L)
+    expect("깨진 저장 값은 빈 목록", RoomLedger.decode("garbage"), emptyList<RoomEntry>())
+    expect("빈 저장 값은 빈 목록", RoomLedger.decode(""), emptyList<RoomEntry>())
+}
+
+// ------------------------------------------------------------- RTDB (v1.1.0)
+
+fun rtdbChecks() {
+    expect("기본 주소", RtdbCodec.defaultBase("pinlink-live"),
+        "https://pinlink-live-default-rtdb.asia-southeast1.firebasedatabase.app")
+    expect("방 경로", RtdbCodec.roomPath("AB12CD"), "rooms/AB12CD")
+    expect("멤버 경로", RtdbCodec.memberPath("AB12CD", "dev9"), "rooms/AB12CD/members/dev9")
+    expect("채팅 경로", RtdbCodec.messagePath("AB12CD", "b123-DEF"), "rooms/AB12CD/messages/b123-DEF")
+    expect("무전 경로", RtdbCodec.radioClipPath("AB12CD", "b9-XYZ"), "rooms/AB12CD/radio/b9-XYZ")
+    expect("REST 주소", RtdbCodec.url("https://x.firebasedatabase.app/", "rooms/AB12CD"),
+        "https://x.firebasedatabase.app/rooms/AB12CD.json")
+    expect("키가 있으면 auth", RtdbCodec.url("https://x.firebasedatabase.app", "rooms/AB12CD", "KEY"),
+        "https://x.firebasedatabase.app/rooms/AB12CD.json?auth=KEY")
+
+    val room = RtdbCodec.roomJson("영수", 1_800_000_000_000L, "dev1")
+    expectTrue("방 문서에 소유자·시각·방장", room.contains("\"owner\":\"영수\"") &&
+        room.contains("\"createdAt\":1800000000000") && room.contains("\"hostDeviceId\":\"dev1\""))
+    val meeting = RtdbCodec.meetingJson(MeetingPoint(37.5, 127.0, "강남역", "영수", 1_800_000_000_000L))
+    expectTrue("약속 장소 본문", meeting.contains("\"meeting\":{") && meeting.contains("\"name\":\"강남역\""))
+    expect("약속 장소 지우기 = null", RtdbCodec.meetingJson(null), "{\"meeting\":null}")
+    expect("내보낸 목록 지우기 = null", RtdbCodec.kickedJson(emptyList()), "{\"kickedIds\":null}")
+    expect("내보낸 목록", RtdbCodec.kickedJson(listOf("a", "b")), "{\"kickedIds\":[\"a\",\"b\"]}")
+
+    val member = Member("dev1", "영수", "#E5C158", 37.5, 127.0, 80, true, 1L, true, 42.3, 5L, true)
+    val memberJson = RtdbCodec.memberJson(member, 1_800_000_000_000L)
+    expectTrue("멤버 9키(이름·색·좌표·배터리·공유·속도·체류·시각)",
+        memberJson.contains("\"name\":\"영수\"") && memberJson.contains("\"speedKmh\":42.3") &&
+            memberJson.contains("\"staySince\":5") && memberJson.contains("\"at\":1800000000000"))
+    expectTrue("멤버 JSON 은 9개 키", memberJson.count { it == ':' } == 9)
+    // 위험한 글자(따옴표·역슬래시)도 깨지지 않게 이스케이프
+    val tricky = RtdbCodec.memberJson(member.copy(name = "a\"b\\c"), 1L)
+    expectTrue("이름 속 따옴표 이스케이프", tricky.contains("a\\\"b\\\\c"))
+
+    val chat = RtdbCodec.chatJson(ChatMessage("id1", "dev1", "영수", "#E5C158", "안녕", 1L))
+    expectTrue("채팅 5키", chat.contains("\"text\":\"안녕\"") && chat.contains("\"createdAtMs\":1"))
+
+    val clip = RadioClip("r1", "dev1", "영수", "#E5C158", 1L, 3200L, "QUJD")
+    val radio = RtdbCodec.radioJson(clip)
+    expectTrue("무전 본문", radio.contains("\"audio\":\"QUJD\"") && radio.contains("\"durMs\":3200"))
+    expect("무전 키 정리", RtdbCodec.safeKey("b12/3#x"), "b123x")
+    expect("무전 길이 표기", RtdbCodec.durationLabel(3200), "3.2")
+}
+
+// -------------------------------------------------------------- 무전 (v1.1.0)
+
+fun radioChecks() {
+    expectTrue("0.5초 음성은 보낸다", RadioCodec.canSend(500, 1000))
+    expectTrue("0.2초는 너무 짧다", !RadioCodec.canSend(200, 1000))
+    expectTrue("15초를 넘으면 보내지 않는다", !RadioCodec.canSend(RadioCodec.MAX_CLIP_MS + 1, 1000))
+    expectTrue("빈 음성은 보내지 않는다", !RadioCodec.canSend(3000, 0))
+    expect("누른 시간은 최대 15초로 자른다", RadioCodec.clipLength(40_000L), 15_000L)
+    expect("짧게 누르면 그대로", RadioCodec.clipLength(1200L), 1200L)
+
+    val clip = RadioClip("b1", "dev2", "미나", "#FF2E63", 1000L, 2000L, "QUJD")
+    val mine = clip.copy(id = "b2", from = "dev1", mine = true)
+    val old = clip.copy(id = "b0", sentAt = 0L)
+    val play = RadioCodec.playable(listOf(clip, mine, old), emptySet(), "dev1", 3000L)
+    expect("남의 것만 자동 재생", play.map { it.id }, listOf("b1"))
+    expect("이미 들은 것은 다시 재생하지 않는다", RadioCodec.playable(listOf(clip), setOf("b1"), "dev1", 3000L).size, 0)
+    expect("10분 지난 무전은 재생하지 않는다", RadioCodec.playable(listOf(clip), emptySet(), "dev1", 601_001L).size, 0)
+    expect("최신이 위", RadioCodec.newestFirst(listOf(clip, clip.copy(id = "b9", sentAt = 5000L))).first().id, "b9")
+
+    // 서버에 남기는 무전은 12개까지 — 오래된 키부터 지운다
+    val keys = (1..15).map { "b%02d".format(it) }
+    val prune = RadioCodec.pruneKeys(keys, 12)
+    expect("넘친 무전 키만 지운다", prune.size, 3)
+    expect("가장 오래된 키부터 (키 오름차순 = 최신 순서)", prune, listOf("b13", "b14", "b15"))
+    expect("12개 이하면 지우지 않는다", RadioCodec.pruneKeys(keys.take(12), 12).size, 0)
+}
+
+// --------------------------------------------- 핀 아래 상시 속도표 (v1.1.0)
+
+fun pinSpeedLabelChecks() {
+    expect("달리면 속도", PinLogic.pinSpeedText(42.4, "Stopped"), "42 km/h")
+    expect("서 있으면 정지 문구", PinLogic.pinSpeedText(0.0, "Stopped"), "Stopped")
+    expect("핀 라벨 = 이름 · 속도", PinLogic.pinLabel("홍", 42.0, "정지"), "홍 · 42 km/h")
+    expect("정지면 이름 · 정지", PinLogic.pinLabel("홍", 0.0, "정지"), "홍 · 정지")
+    expect("긴 이름은 줄인다", PinLogic.pinLabel("아주아주긴이름입니다요", 10.0, "정지"), "아주아주긴이름입니다… · 10 km/h")
+    expect("이름이 없으면 속도만", PinLogic.pinLabel("  ", 7.0, "정지"), "7 km/h")
+    // 300km/h 를 넘는 GPS 튐은 300 으로 자른다
+    expect("과속은 300 으로 자른다", PinLogic.pinSpeedText(900.0, "정지"), "300 km/h")
 }

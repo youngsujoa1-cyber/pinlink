@@ -97,6 +97,15 @@ class MainActivity : AppCompatActivity() {
         finishPermission(true)
     }
 
+    /** 무전을 처음 누를 때 마이크 권한을 받아 온다 (v1.1.0) */
+    private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) toast(getString(R.string.radio_mic_ready))
+        else toast(getString(R.string.radio_mic_denied))
+        micAction?.invoke(granted)
+        micAction = null
+    }
+    private var micAction: ((Boolean) -> Unit)? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Application 이 만들어지지 못한 경우에도 오류를 적어 둘 수 있게 한 번 더 건다(중복은 무시)
@@ -292,10 +301,10 @@ class MainActivity : AppCompatActivity() {
         bottomNav.selectedItemId = R.id.nav_chat
     }
 
-    /** 하단 채팅 탭의 읽지 않은 메시지 배지 */
+    /** 하단 채팅 탭의 읽지 않은 메시지 배지 — 모든 방의 안 읽은 수를 합쳐 보여 준다 */
     private fun updateChatBadge() {
         runCatching {
-            val unread = if (PinSession.hasRoom() && currentTab != R.id.nav_chat) PinSession.chatUnread else 0
+            val unread = if (PinSession.hasRoom() && currentTab != R.id.nav_chat) PinSession.chatUnreadAll else 0
             val badge = bottomNav.getOrCreateBadge(R.id.nav_chat)
             badge.isVisible = unread > 0
             badge.maxCharacterCount = 3
@@ -387,6 +396,50 @@ class MainActivity : AppCompatActivity() {
         refreshSoon()
         // 방을 만들거나 들어간 직후 한 번만 전면 광고 (3분 쿨다운)
         InterstitialHelper.showAfterRoomOpened(this)
+    }
+
+    // ------------------------------------------------- 여러 방 (v1.1.0)
+
+    /** `+` 칩 — 방을 하나 더 만들거나 코드로 들어간다 */
+    fun showAddRoomMenu() {
+        if (isFinishing || isDestroyed) return
+        if (PinSession.rooms.size >= com.youngsu.pinlink.core.RoomLedger.MAX_ROOMS) {
+            toast(getString(R.string.rooms_full, com.youngsu.pinlink.core.RoomLedger.MAX_ROOMS))
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.rooms_add))
+            .setMessage(getString(R.string.rooms_add_body))
+            .setPositiveButton(getString(R.string.btn_join_room)) { _, _ -> startJoinRoom() }
+            .setNegativeButton(getString(R.string.btn_create_room)) { _, _ -> startCreateRoom() }
+            .setNeutralButton(getString(R.string.cancel)) { _, _ -> }
+            .show()
+    }
+
+    /** 방을 전환했다 — 어느 방으로 왔는지 알려 주고 화면을 새로 그린다 */
+    fun onRoomSwitched(code: String) {
+        toast(getString(R.string.rooms_switched, code))
+        refreshSoon()
+    }
+
+    /** 지금 화면을 바로 다시 그린다 (방 목록에서 나간 직후 등) */
+    fun refreshNow() {
+        refreshCurrent()
+    }
+
+    /** 마이크 권한이 있으면 바로, 없으면 한 번 물어보고 실행한다 */
+    fun withMic(action: (Boolean) -> Unit) {
+        if (PinSession.hasMicPermission()) {
+            action(true)
+            return
+        }
+        if (isFinishing || isDestroyed) return
+        micAction = action
+        runCatching { micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+            .onFailure {
+                micAction = null
+                action(false)
+            }
     }
 
     // ----------------------------------------------------------- 공유 모드 변경
@@ -700,8 +753,6 @@ class MainActivity : AppCompatActivity() {
         SyncFailure.BAD_REQUEST -> R.string.fault_bad
         SyncFailure.UNKNOWN -> R.string.fault_unknown
     }
-
-    private fun dp(value: Float): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun applyInsets() {
         // 상태바는 콘텐츠 위 여백으로, 시스템 내비게이션 바는 맨 아래 배너 밑 여백으로 비켜 준다.

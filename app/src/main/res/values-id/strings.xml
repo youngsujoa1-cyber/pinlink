@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink id — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">Pilih bahasa Anda</string>
+    <string name="onboarding_language_sub">PinLink akan memakai bahasa ini. Bisa diubah kapan saja.</string>
+    <string name="onboarding_start">Mulai</string>
+    <string name="language_system">Ikuti bahasa perangkat</string>
+    <string name="tab_map">Peta</string>
+    <string name="tab_room">Ruang</string>
+    <string name="tab_chat">Obrolan</string>
+    <string name="tab_settings">Pengaturan</string>
+    <string name="btn_create_room">Buat ruang</string>
+    <string name="btn_join_room">Gabung dengan kode</string>
+    <string name="share_always">Selalu</string>
+    <string name="share_1h">1 jam</string>
+    <string name="share_3h">3 jam</string>
+    <string name="share_8h">8 jam</string>
+    <string name="share_24h">24 jam</string>
+    <string name="share_paused">Sembunyikan lokasi saya</string>
+    <string name="sharing_live">Sedang berbagi</string>
+    <string name="sharing_paused">Tersembunyi</string>
+    <string name="state_moving">Bergerak</string>
+    <string name="state_stopped">Berhenti</string>
+    <string name="speed_kmh">%1$d km/jam</string>
+    <string name="speed_idle">Berhenti</string>
+    <string name="chat_title">Obrolan ruang</string>
+    <string name="chat_hint">Kirim pesan ke ruang</string>
+    <string name="chat_send">Kirim</string>
+    <string name="rooms_title">Ruang saya</string>
+    <string name="rooms_add">Tambah ruang</string>
+    <string name="rooms_active">Sedang dilihat</string>
+    <string name="rooms_view">Lihat</string>
+    <string name="rooms_leave">Keluar dari ruang ini</string>
+    <string name="radio_talking">Sedang berbicara…</string>
+    <string name="radio_hearing">Sedang mendengar…</string>
+    <string name="radio_sent">Pesan suara terkirim</string>
+    <string name="radio_autoplay">Putar otomatis pesan suara yang masuk</string>
+    <string name="map_recenter">Lokasi saya</string>
+    <string name="btn_meeting_pin">Titik kumpul</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_language">Bahasa aplikasi</string>
+    <string name="leave">Keluar</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="close">Tutup</string>
+    <string name="members_title">Di ruang ini</string>
+    <string name="room_code_title">Kode ruang</string>
+    <string name="status_sharing">Sedang berbagi</string>
+    <string name="status_hidden">Tersembunyi</string>
+    <string name="toast_joined">Anda bergabung ke ruang</string>
+</resources>

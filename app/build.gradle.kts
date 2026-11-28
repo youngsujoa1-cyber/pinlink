@@ -35,6 +35,12 @@ val cartoKey: String = prop("CARTO_KEY")
 // 국내 지도만 네이버 지도(WebView)로 그리고, 해외는 CARTO 로 자동 전환한다.
 val naverMapClientId: String = prop("NAVER_MAP_CLIENT_ID")
 
+// Firebase Realtime Database 주소 (v1.1.0)
+//  · v1.0.11 까지는 Firestore(하루 읽기 5만·쓰기 2만)를 썼는데, 여러 대를 켜 두면 하루 만에 429 가 떴다.
+//  · 2026-11-29 pinlink-live 에 RTDB 를 열어(싱가포르 리전, Spark) 그쪽을 기본 통로로 쓴다. 라디오(무전)도 여기로 보낸다.
+val rtdbProject: String = prop("FIREBASE_PROJECT_ID", "pinlink-live")
+val rtdbUrl: String = prop("RTDB_URL", "https://$rtdbProject-default-rtdb.asia-southeast1.firebasedatabase.app")
+
 android {
     namespace = "com.youngsu.pinlink"
     compileSdk = 36
@@ -43,11 +49,12 @@ android {
         applicationId = "com.youngsu.pinlink"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.0.11"
+        versionCode = 13
+        versionName = "1.1.0"
 
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
+        buildConfigField("String", "RTDB_URL", "\"$rtdbUrl\"")
         buildConfigField("String", "CARTO_KEY", "\"$cartoKey\"")
         buildConfigField("String", "NAVER_MAP_CLIENT_ID", "\"$naverMapClientId\"")
 
@@ -124,6 +131,8 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = false
+        // 12개 언어 중 7개는 핵심 문구만 번역했다 — 그 항목만 '정보'로 낮춘다 (lint.xml)
+        lintConfig = file("../lint.xml")
     }
 }
 

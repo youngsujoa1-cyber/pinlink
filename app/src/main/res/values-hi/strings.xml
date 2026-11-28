@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PinLink hi — 번역이 없는 항목은 기본(영어) 문구가 그대로 보인다 (v1.1.0) -->
+    <string name="onboarding_language_title">अपनी भाषा चुनें</string>
+    <string name="onboarding_language_sub">PinLink इस भाषा का उपयोग करेगा। आप इसे कभी भी बदल सकते हैं।</string>
+    <string name="onboarding_start">शुरू करें</string>
+    <string name="language_system">डिवाइस की भाषा अपनाएँ</string>
+    <string name="tab_map">नक्शा</string>
+    <string name="tab_room">कमरा</string>
+    <string name="tab_chat">चैट</string>
+    <string name="tab_settings">सेटिंग्स</string>
+    <string name="btn_create_room">कमरा बनाएँ</string>
+    <string name="btn_join_room">कोड से जुड़ें</string>
+    <string name="share_always">हमेशा</string>
+    <string name="share_1h">1 घंटा</string>
+    <string name="share_3h">3 घंटे</string>
+    <string name="share_8h">8 घंटे</string>
+    <string name="share_24h">24 घंटे</string>
+    <string name="share_paused">मेरी लोकेशन छिपाएँ</string>
+    <string name="sharing_live">अभी साझा कर रहे हैं</string>
+    <string name="sharing_paused">छिपा हुआ</string>
+    <string name="state_moving">चल रहे हैं</string>
+    <string name="state_stopped">रुके हैं</string>
+    <string name="speed_kmh">%1$d किमी/घंटा</string>
+    <string name="speed_idle">रुके हैं</string>
+    <string name="chat_title">कमरे की चैट</string>
+    <string name="chat_hint">कमरे को संदेश भेजें</string>
+    <string name="chat_send">भेजें</string>
+    <string name="rooms_title">मेरे कमरे</string>
+    <string name="rooms_add">कमरा जोड़ें</string>
+    <string name="rooms_active">देख रहे हैं</string>
+    <string name="rooms_view">देखें</string>
+    <string name="rooms_leave">इस कमरे से बाहर जाएँ</string>
+    <string name="radio_talking">बोल रहे हैं…</string>
+    <string name="radio_hearing">सुन रहे हैं…</string>
+    <string name="radio_sent">वॉइस संदेश भेजा गया</string>
+    <string name="radio_autoplay">आए वॉइस संदेश अपने आप चलाएँ</string>
+    <string name="map_recenter">मेरी लोकेशन</string>
+    <string name="btn_meeting_pin">मिलने की जगह</string>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_language">ऐप की भाषा</string>
+    <string name="leave">बाहर जाएँ</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="save">सहेजें</string>
+    <string name="close">बंद करें</string>
+    <string name="members_title">इस कमरे में</string>
+    <string name="room_code_title">कमरे का कोड</string>
+    <string name="status_sharing">साझा कर रहे हैं</string>
+    <string name="status_hidden">छिपा हुआ</string>
+    <string name="toast_joined">आप कमरे में शामिल हुए</string>
+</resources>

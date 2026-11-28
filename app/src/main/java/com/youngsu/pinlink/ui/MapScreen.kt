@@ -49,6 +49,10 @@ class MapScreen(private val host: MainActivity) {
 
     private val map: HybridMapView = HybridMapView(act)
     private val topBar: LinearLayout = Ui.column(act)
+    /** 여러 방을 오가는 칩 줄 (v1.1.0) */
+    private val roomSwitcher: RoomSwitcher = RoomSwitcher(host)
+    /** 꾹 눌러 말하는 무전 버튼 (v1.1.0) */
+    private val ptt: PttButton = PttButton(host)
     private val demoBanner: TextView
     private val statusPill: TextView
     private val speedPill: TextView
@@ -105,6 +109,7 @@ class MapScreen(private val host: MainActivity) {
         map.onLongPress = { lat, lng -> pickMeetingAt(lat, lng) }
         map.onSourceChanged = { source -> showSource(source) }
         map.setMapStyle(MapStyle.fromId(prefs.mapStyle))
+        map.setStoppedText(act.getString(R.string.state_stopped))
 
         // 위쪽: 데모 안내 · 상태 · 방 코드 · 멤버 칩
         demoBanner = Ui.pill(
@@ -207,6 +212,9 @@ class MapScreen(private val host: MainActivity) {
             addView(styleButton, LinearLayout.LayoutParams(act.dp(36f), act.dp(36f)).apply { leftMargin = gap })
             isBaselineAligned = false
         }
+        topBar.addView(roomSwitcher.view, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = act.dp(7f) })
         topBar.addView(chipLine, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
@@ -295,6 +303,10 @@ class MapScreen(private val host: MainActivity) {
         ))
         val spacer = View(act)
         actionsRow.addView(spacer, LinearLayout.LayoutParams(0, 1).apply { weight = 1f })
+        // 무전 — 라이더가 장갑을 끼고도 누를 수 있게 버튼 줄 가운데에 크게 둔다 (v1.1.0)
+        actionsRow.addView(ptt.view, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = act.dp(2f) })
         val recenter = circleButton(R.drawable.ic_my_location, act.getString(R.string.map_recenter)) {
             // v1.0.10 — '현위치' 버튼은 지도만 따라가는 데서 그치지 않고 **위치를 실제로 다시 받아 온다**
             // (새 측정 → 서버 업로드 → 남은 사람 위치 새로 받기). GPS 가 멈춰도 여기서 되살아난다.
@@ -368,9 +380,16 @@ class MapScreen(private val host: MainActivity) {
         val myFix = PinSession.myFix
 
         map.setMembers(members)
-        map.setMyLocation(myFix?.lat, myFix?.lng)
+        map.setStoppedText(act.getString(R.string.state_stopped))
+        map.setMyLocation(
+            myFix?.lat,
+            myFix?.lng,
+            PinLogic.pinLabel(PinSession.myName, PinSession.mySpeedKmh, act.getString(R.string.state_stopped))
+        )
         map.setMeeting(PinSession.meeting)
         emptyHint.visibility = if (myFix == null) View.VISIBLE else View.GONE
+        roomSwitcher.refresh()
+        ptt.refresh()
 
         val sharing = PinSession.isSharingNow()
         backgroundHint.visibility =

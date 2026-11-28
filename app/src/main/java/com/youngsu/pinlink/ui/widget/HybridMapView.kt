@@ -57,10 +57,14 @@ class HybridMapView(context: Context) : FrameLayout(context) {
     private var members: List<Member> = emptyList()
     private var myLat: Double? = null
     private var myLng: Double? = null
+    private var myLabel: String = ""
     private var meeting: MeetingPoint? = null
     private var selectedId: String? = null
     private var follow = true
     private var pickMode = false
+
+    /** 핀 이름표에 붙는 '정지' 문구 — 앱이 번역해 넘긴다 (v1.1.0) */
+    private var stoppedText: String = ""
 
     /** 같은 내용을 매초 다시 보내지 않도록 마지막으로 넘긴 값 */
     private var pushedMembers = ""
@@ -101,19 +105,33 @@ class HybridMapView(context: Context) : FrameLayout(context) {
         evaluateSource()
     }
 
-    fun setMyLocation(lat: Double?, lng: Double?) {
+    /**
+     * 내 위치 — [label] 은 점 아래에 늘 보이는 `이름 · 42 km/h` (v1.1.0).
+     * 두 지도(네이버·CARTO)에 같은 글자를 넘긴다.
+     */
+    fun setMyLocation(lat: Double?, lng: Double?, label: String = "") {
         myLat = lat
         myLng = lng
-        carto.setMyLocation(lat, lng)
+        if (label.isNotEmpty()) myLabel = label
+        carto.setMyLocation(lat, lng, label)
         val view = naver
         if (view != null) {
-            val key = "$lat,$lng"
+            val key = "$lat,$lng,$label"
             if (key != pushedMy) {
                 pushedMy = key
-                view.pushMyLocation(lat, lng)
+                view.pushMyLocation(lat, lng, label)
             }
         }
         evaluateSource()
+    }
+
+    /** 서 있는 사람 이름표에 붙는 말 (`정지` / `stopped` …) — 다음 갱신부터 적용된다 */
+    fun setStoppedText(text: String) {
+        if (stoppedText == text) return
+        stoppedText = text
+        carto.stoppedText = text
+        pushedMembers = ""
+        setMembers(members)
     }
 
     fun setMeeting(point: MeetingPoint?) {
@@ -212,10 +230,10 @@ class HybridMapView(context: Context) : FrameLayout(context) {
             view.setFollow(follow)
             view.setPickMode(pickMode)
             pushedMembers = membersJson(members)
-            pushedMy = "$myLat,$myLng"
+            pushedMy = "$myLat,$myLng,$myLabel"
             pushedMeeting = meetingKey(meeting)
             view.pushMembers(pushedMembers)
-            view.pushMyLocation(myLat, myLng)
+            view.pushMyLocation(myLat, myLng, myLabel)
             view.pushMeeting(meeting)
             view.moveTo(lat, lng, zoom)
         } else {
@@ -262,13 +280,13 @@ class HybridMapView(context: Context) : FrameLayout(context) {
     private fun pushStateToNaver() {
         val view = naver ?: return
         pushedMembers = membersJson(members)
-        pushedMy = "$myLat,$myLng"
+        pushedMy = "$myLat,$myLng,$myLabel"
         pushedMeeting = meetingKey(meeting)
         view.setDark(mapStyle == MapStyle.DARK)
         view.setFollow(follow)
         view.setPickMode(pickMode)
         view.pushMembers(pushedMembers)
-        view.pushMyLocation(myLat, myLng)
+        view.pushMyLocation(myLat, myLng, myLabel)
         view.pushMeeting(meeting)
         naverLat?.let { lat -> naverLng?.let { lng -> view.moveTo(lat, lng, naverZoom) } }
     }
@@ -324,6 +342,12 @@ class HybridMapView(context: Context) : FrameLayout(context) {
             builder.append(",\"lng\":").append(jsNumber(member.lng))
             builder.append(",\"stale\":").append(stale)
             builder.append(",\"selected\":").append(member.id == selectedId)
+            // v1.1.0 — 핀 아래 이름표에 늘 붙는 속도 (앱이 번역한 글자 그대로)
+            val speed = PinLogic.speedLabelValue(member.speedKmh)
+            builder.append(",\"speedText\":").append(
+                FirestoreCodec.jsonString(PinLogic.pinSpeedText(member.speedKmh, stoppedText))
+            )
+            builder.append(",\"speedIdle\":").append(speed <= 0)
             builder.append('}')
         }
         builder.append(']')

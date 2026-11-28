@@ -35,6 +35,8 @@ class ChatScreen(private val host: MainActivity) {
 
     private val body: LinearLayout = Ui.column(act)
     private val noRoomCard: LinearLayout
+    /** 방 전환 칩 (v1.1.0) */
+    private val roomSwitcher = RoomSwitcher(host)
     private val codeChip: TextView
     private val membersText: TextView
     private val scroll: ScrollView
@@ -73,6 +75,10 @@ class ChatScreen(private val host: MainActivity) {
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         body.addView(header, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        roomSwitcher.view.setPadding(act.dp(14f), 0, act.dp(14f), act.dp(4f))
+        body.addView(roomSwitcher.view, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
 
@@ -206,6 +212,7 @@ class ChatScreen(private val host: MainActivity) {
         noRoomCard.visibility = if (hasRoom) View.GONE else View.VISIBLE
         if (!hasRoom) return
 
+        roomSwitcher.refresh()
         codeChip.text = PinSession.roomCode
         membersText.text = act.getString(R.string.chat_members, PinSession.members.size + 1)
         updateSendEnabled()

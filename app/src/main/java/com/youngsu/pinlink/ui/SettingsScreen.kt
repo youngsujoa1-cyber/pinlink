@@ -43,6 +43,9 @@ class SettingsScreen(private val host: MainActivity) {
     private val diagLast: TextView
     private val diagGps: TextView
     private val diagLog: TextView
+    /** 최근 무전 목록 (v1.1.0) */
+    private val radioListBox: LinearLayout
+    private var radioSignature = ""
 
     init {
         val scroll = NestedScrollView(act).apply { isFillViewport = true; clipToPadding = false }
@@ -146,6 +149,51 @@ class SettingsScreen(private val host: MainActivity) {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         column.addView(languageCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(12f) })
+
+        // ---------------------------------------------------------------- 무전 (v1.1.0)
+        val radioCard = card()
+        val radioRow = Ui.row(act)
+        radioRow.addView(iconBadge(R.drawable.ic_mic), LinearLayout.LayoutParams(act.dp(34f), act.dp(34f)).apply {
+            rightMargin = act.dp(12f)
+        })
+        val radioTexts = Ui.column(act)
+        radioTexts.addView(
+            Ui.text(act, act.getString(R.string.radio_section), 14f, act.getColor(R.color.text_primary), bold = true)
+        )
+        radioTexts.addView(
+            Ui.text(act, act.getString(R.string.radio_autoplay_desc), 11f, act.getColor(R.color.text_tertiary)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = act.dp(2f)
+            }
+        )
+        radioRow.addView(radioTexts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 1f })
+        val autoPlay = android.widget.Switch(act).apply {
+            isChecked = PinSession.radioAutoPlay
+            contentDescription = act.getString(R.string.radio_autoplay)
+            setOnCheckedChangeListener { _, checked ->
+                PinSession.radioAutoPlay = checked
+                refresh()
+            }
+        }
+        radioRow.addView(autoPlay, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        radioCard.addView(radioRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        radioListBox = Ui.column(act)
+        radioCard.addView(radioListBox, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(6f) })
+        radioCard.addView(
+            Ui.text(act, act.getString(R.string.radio_privacy_note), 10.5f, act.getColor(R.color.text_tertiary)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = act.dp(8f)
+            }
+        )
+        column.addView(radioCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = act.dp(12f) })
 
@@ -390,27 +438,60 @@ class SettingsScreen(private val host: MainActivity) {
         )
         val lines = SyncLog.tail(8)
         diagLog.text = if (lines.isEmpty()) act.getString(R.string.settings_diag_empty) else lines.joinToString("\n")
+        rebuildRadio()
+    }
+
+    /** 최근 무전 — 눌러서 바로 들어 본다 */
+    private fun rebuildRadio() {
+        val clips = PinSession.radioClips().take(3)
+        val key = clips.joinToString("|") { it.id } + "|" + PinSession.radioState.name
+        if (key == radioSignature) return
+        radioSignature = key
+        radioListBox.removeAllViews()
+        if (clips.isEmpty()) {
+            radioListBox.addView(
+                Ui.text(act, act.getString(R.string.radio_empty), 11f, act.getColor(R.color.text_tertiary), maxLines = 2),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            )
+            return
+        }
+        for (clip in clips) {
+            val row = Ui.row(act).apply {
+                setPadding(act.dp(6f), act.dp(6f), act.dp(6f), act.dp(6f))
+                background = Ui.rounded(act, act.getColor(R.color.surface_high), 12f, ripple = true)
+                addView(
+                    Ui.icon(act, R.drawable.ic_mic, 13f, act.getColor(R.color.accent)),
+                    LinearLayout.LayoutParams(act.dp(13f), act.dp(13f)).apply { rightMargin = act.dp(7f) }
+                )
+                addView(
+                    Ui.text(
+                        act,
+                        act.getString(
+                            R.string.radio_length,
+                            com.youngsu.pinlink.core.RtdbCodec.durationLabel(clip.durationMs)
+                        ) + "  " + clip.name,
+                        11f,
+                        act.getColor(R.color.text_secondary)
+                    ),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 1f }
+                )
+                addView(
+                    Ui.text(act, act.getString(R.string.radio_play), 10.5f, act.getColor(R.color.accent), bold = true),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                )
+                Ui.clickable(this) { com.youngsu.pinlink.data.Radio.play(clip) { playing -> if (!playing) refresh() } }
+            }
+            radioListBox.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = act.dp(4f) })
+        }
     }
 
     // ------------------------------------------------------------------ 부품
 
+    /** 언어 고르기 — 원형 국기 목록 (v1.1.0) */
     private fun showLanguagePicker() {
-        val tags = AppLanguage.TAGS
-        val labels = tags.map { tag ->
-            if (tag.isEmpty()) "🌐  ${act.getString(R.string.language_system)}" else AppLanguage.NATIVE[tag] ?: tag
-        }.toTypedArray()
-        val checked = tags.indexOf(AppLanguage.currentTag()).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(act)
-            .setTitle(act.getString(R.string.settings_language))
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
-                dialog.dismiss()
-                val tag = tags.getOrNull(which) ?: return@setSingleChoiceItems
-                AppPrefs.get(act).languageOnboarded = true
-                // 앱 언어가 바뀌면 화면이 새 언어로 다시 만들어진다
-                AppLanguage.apply(tag)
-            }
-            .setNegativeButton(act.getString(R.string.cancel), null)
-            .show()
+        LanguagePicker.show(act)
     }
 
     private fun openSystemSettings() {
@@ -423,7 +504,7 @@ class SettingsScreen(private val host: MainActivity) {
     private fun copyDiagnostics() {
         val text = buildString {
             append("PinLink ").append(buildVersionName()).append('\n')
-            append("sync: ").append(if (Sync.isDemo) "demo" else "live").append('\n')
+            append("sync: ").append(PinSession.syncSummary).append('\n')
             append("room: ").append(PinSession.roomCode).append(" onServer=").append(PinSession.roomOnServer).append('\n')
             // 위치 경로 (v1.0.11) — 기지국 값이 840m 튈 때 이 세 줄로 원인이 보인다
             append("location: ").append(PinSession.fixAgeSeconds).append("s ")

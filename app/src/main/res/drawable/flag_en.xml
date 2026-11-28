@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 원형 국기 — 첫 실행 언어 카드·설정에서 쓰는 en (v1.1.0) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group>
+        <clip-path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" />
+        <path android:pathData="M0,0 L48,0 L48,48 L0,48 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M0,0.00 L48,0.00 L48,6.86 L0,6.86 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,6.86 L48,6.86 L48,13.71 L0,13.71 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,13.71 L48,13.71 L48,20.57 L0,20.57 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,20.57 L48,20.57 L48,27.43 L0,27.43 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,27.43 L48,27.43 L48,34.29 L0,34.29 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,34.29 L48,34.29 L48,41.14 L0,41.14 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,41.14 L48,41.14 L48,48.00 L0,48.00 Z" android:fillColor="#FFB22234" />
+        <path android:pathData="M0,0 L21,0 L21,20.6 L0,20.6 Z" android:fillColor="#FF3C3B6E" />
+        <path android:pathData="M2.80,2.80 L5.20,2.80 L5.20,5.20 L2.80,5.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M7.80,2.80 L10.20,2.80 L10.20,5.20 L7.80,5.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M12.80,2.80 L15.20,2.80 L15.20,5.20 L12.80,5.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M16.80,2.80 L19.20,2.80 L19.20,5.20 L16.80,5.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M4.80,8.80 L7.20,8.80 L7.20,11.20 L4.80,11.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M9.80,8.80 L12.20,8.80 L12.20,11.20 L9.80,11.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M14.80,8.80 L17.20,8.80 L17.20,11.20 L14.80,11.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M2.80,14.80 L5.20,14.80 L5.20,17.20 L2.80,17.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M7.80,14.80 L10.20,14.80 L10.20,17.20 L7.80,17.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M12.80,14.80 L15.20,14.80 L15.20,17.20 L12.80,17.20 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M16.80,14.80 L19.20,14.80 L19.20,17.20 L16.80,17.20 Z" android:fillColor="#FFFFFFFF" />
+    </group>
+    <path android:pathData="M24,0 C37.254,0 48,10.746 48,24 C48,37.254 37.254,48 24,48 C10.746,48 0,37.254 0,24 C0,10.746 10.746,0 24,0 Z" android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF" android:strokeWidth="1.5" />
+</vector>
