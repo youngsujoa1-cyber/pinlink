@@ -368,6 +368,36 @@ class SettingsScreen(private val host: MainActivity) {
         column.addView(about, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = act.dp(8f) })
+
+        // ------------------------------------------------------------------ 종료 (v1.1.1)
+        // 앱을 닫아도 살아 있던 위치 공유·포그라운드 서비스(알림)까지 모두 끄고 나간다.
+        // 확인 창이 한 번 뜨고, 방 목록은 그대로 남는다.
+        column.addView(
+            Ui.sectionTitle(act, act.getString(R.string.quit_section)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = act.dp(20f)
+                leftMargin = act.dp(4f)
+            }
+        )
+        val quitCard = card()
+        quitCard.addView(
+            Ui.text(act, act.getString(R.string.quit_settings_body), 11.5f, act.getColor(R.color.text_secondary)),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        val quitButton = Ui.button(
+            act,
+            act.getString(R.string.quit_button),
+            primary = false,
+            iconRes = R.drawable.ic_exit
+        ) { host.confirmQuit() }
+        quitButton.setTextColor(act.getColor(R.color.danger))
+        quitButton.iconTint = android.content.res.ColorStateList.valueOf(act.getColor(R.color.danger))
+        quitCard.addView(quitButton, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(12f) })
+        column.addView(quitCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = act.dp(8f) })
     }
 
     fun refresh() {

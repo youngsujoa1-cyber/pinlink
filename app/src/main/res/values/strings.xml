@@ -260,4 +260,13 @@
     <string name="radio_play">Play</string>
     <string name="radio_length">%1$s s</string>
     <string name="radio_privacy_note">Voice is recorded only while you hold the button and is kept for a few minutes.</string>
+
+    <!-- 종료 (v1.1.1) — 앱을 닫아도 살아 있던 공유·서비스를 한 번에 끄고 나간다 -->
+    <string name="quit_button">Exit</string>
+    <string name="quit_section">Exit the app</string>
+    <string name="quit_title">Exit PinLink?</string>
+    <string name="quit_body">Location sharing and the background service both stop, and the app closes completely. Your rooms and chats stay as they are.</string>
+    <string name="quit_confirm">Exit</string>
+    <string name="quit_toast">Location sharing stopped — closing PinLink</string>
+    <string name="quit_settings_body">Stops location sharing and the background service (the ongoing notification), then closes the app completely. Rooms and chats stay as they are.</string>
 </resources>

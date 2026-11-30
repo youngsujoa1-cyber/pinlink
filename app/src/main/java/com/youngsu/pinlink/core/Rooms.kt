@@ -88,6 +88,19 @@ object RoomLedger {
             )
         }
 
+    /**
+     * 모든 방의 위치 공유를 한 번에 멈춘다 — 앱을 완전히 종료할 때 (v1.1.1).
+     *
+     * 방 목록(참여 중인 방)은 **그대로 둔다**. 다시 앱을 열면 방도 채팅도 약속 장소도 남아 있고,
+     * 위치만 '숨김'에서 시작한다. 이미 숨김이던 방은 건드리지 않는다.
+     * 이 값이 비면 [sharingCodes] 가 비고, 그것이 포그라운드 서비스를 내리는 조건이다.
+     */
+    fun pauseAll(existing: List<RoomEntry>): List<RoomEntry> =
+        existing.map { item ->
+            if (!item.shareMode.isSharing) item
+            else item.copy(shareMode = ShareMode.PAUSED, startedAt = 0L, expiresAt = 0L)
+        }
+
     /** 그 방의 방장 정보를 서버에서 받은 값으로 맞춘다 */
     fun withHost(existing: List<RoomEntry>, code: String, hostId: String, owner: Boolean = false): List<RoomEntry> =
         existing.map { item ->

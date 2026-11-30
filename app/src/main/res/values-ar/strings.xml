@@ -48,4 +48,13 @@
     <string name="status_sharing">تتم المشاركة</string>
     <string name="status_hidden">مخفي</string>
     <string name="toast_joined">انضممت إلى الغرفة</string>
+
+    <!-- إنهاء (v1.1.1) -->
+    <string name="quit_button">إنهاء</string>
+    <string name="quit_section">إنهاء التطبيق</string>
+    <string name="quit_title">إنهاء PinLink؟</string>
+    <string name="quit_body">تتوقف مشاركة الموقع والخدمة في الخلفية ويُغلق التطبيق بالكامل. تبقى الغرف والمحادثات كما هي.</string>
+    <string name="quit_confirm">إنهاء</string>
+    <string name="quit_toast">تم إيقاف مشاركة الموقع — جارٍ إنهاء PinLink</string>
+    <string name="quit_settings_body">يوقف مشاركة الموقع والخدمة في الخلفية (الإشعار) ويغلق التطبيق بالكامل. تبقى الغرف والمحادثات كما هي.</string>
 </resources>

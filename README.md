@@ -18,6 +18,7 @@
 | **인터넷 무전 (v1.1.0, v1.1.1 수정)** | 지도 오른쪽 아래 **꾹 눌러 말하는(PTT) 마이크 버튼**. 누르고 있는 동안만 녹음(AAC, 최대 15초)해 방 멤버에게 보내고, 받은 무전은 자동으로 이어서 재생합니다. **v1.1.1** — 녹음 입력을 통화 전용(`VOICE_COMMUNICATION`)에서 **일반 `MIC`(실패하면 `DEFAULT`)** 로 바꿔, 내비·통화 앱이 오디오를 잡고 있어도 마이크가 살아납니다. 재생은 **블루투스 통화 기기(헬멧·이어폰)가 있을 때만** 통화 쪽(SCO)으로, 없으면 **스피커(미디어)** 로 크게 냅니다(예전에는 늘 통화 모드라 수화부에서 작게 들렸습니다). 마이크 권한이 없을 때 버튼이 '누르는 중'으로 굳던 문제도 고쳤습니다. 서버에는 최근 12개만 남기고 오래된 것은 지웁니다. 설정에서 자동 재생을 끄면 메시지를 눌러 들을 수 있습니다 |
 | **채팅·무전 첫 글부터 (v1.1.1)** | ① **실기기에서 채팅이 한 번도 안 되던 문제** — 최근 글을 확인하는 주소가 키가 없을 때 `messages.json&orderBy=…`(`?` 대신 `&`)로 나가 서버가 **404** 를 돌려줬고, 조회 조건도 `limitToLast`(가장 **오래된** 글부터)여서 늘 옛 글을 '최신'으로 비교했습니다. 조건 URL 을 `?` 로 시작하게 고치고 **`orderBy="$key"&limitToFirst`** 로 바꿔 최근 글을 먼저 받습니다(키가 '뒤집은 시각'이라 키 오름차순 = 최신). 새 글 감지·전체 다시 받기·내가 보낸 글 즉시 표시·지도 아래 채팅창까지 전 경로를 다시 점검했습니다. ② **앱을 다시 열면 예전 자리에 멈춰 있던 문제** — 돌아올 때 내 GPS 를 한 번 새로 받고, 공유 중인 방마다 지금 좌표를 곧바로 올리며, 동료 위치·방 문서·채팅·무전을 바로 새로 받습니다. 지도는 **나와 동료가 모두 보이는 중심·배율**로 저절로 맞춰지고(따라가기 켜짐), `현위치` 버튼은 '나만 따라가기'로 돌아갑니다 |
 | **핀 아래 상시 속도 (v1.1.0)** | 핀을 **누르지 않아도** 내 점·상대방 핀의 이름표에 `홍 · 42 km/h` 처럼 속도가 늘 함께 붙습니다(네이버 지도 HTML `labelHtml` + CARTO 지도 `MemberMapView` 둘 다). 서 있는 사람은 골드 대신 회색 `정지`(언어별 번역)로 바뀌고, 300km/h 를 넘는 GPS 튐은 300 으로 자릅니다 |
+| **종료 버튼 (v1.1.1)** | 지도 위쪽 방 칩 줄 오른쪽 끝과 설정 맨 아래에 **`종료`** 버튼(가로 한 줄, 아이콘+글자)이 있습니다. 누르면 확인 창을 한 번 띄운 뒤 **위치 공유 중지 → 포그라운드 서비스·알림 정지 → 위치 측정·무전·폴링 타이머 정지 → 액티비티·태스크 종료**까지 한 번에 처리합니다. 방·채팅·약속 장소는 남으므로 다시 열면 그대로이고 위치만 '숨김'에서 시작합니다(자동 재개 없음). 12개 언어 모두 번역 |
 | 공유 모드 | 계속 공유(상시 백그라운드) · 1시간 · 3시간 · 8시간 · 24시간 · 일시정지(내 위치 숨기기). 시간이 끝나면 스스로 멈춤 |
 | 백그라운드 | `foregroundServiceType="location"` 포그라운드 서비스 + 계속 뜨는 알림(중지 버튼). 앱을 닫아도 공유 |
 | 정책 | 백그라운드 위치를 요청하기 전 **명시적 안내(Prominent Disclosure)** 필수, 동의 전에는 시스템 권한 창을 띄우지 않음 |
@@ -167,6 +168,8 @@ app/src/main/java/com/youngsu/pinlink/
   data/SyncLog.kt           최근 120줄 통신 기록(설정 → 동기화 진단)
   data/PinSession.kt        앱 상태 한 곳: 위치 요청·8초 업로드·폴링·만료 처리
   location/ShareService.kt  포그라운드 서비스 + 알림(중지 버튼)
+  core/QuitFlow.kt          '종료' 때 무엇을 내릴지 정하는 순수 로직(단위 테스트 QuitFlowTest)
+  review/InAppReview.kt     Google Play 인앱 리뷰(별점 팝업) — PlayCore 없으면 조용히 넘어감
   map/MapTileProvider.kt    OSM 타일 다운로드·메모리/디스크 캐시
   map/MapRegion.kt          국내/해외 판별 + 네이버·CARTO 전환 규칙 (안드로이드 없음 → JVM 검사)
   ui/widget/MemberMapView.kt  CARTO 지도 그리기(팬·핀치·핀 탭·약속 장소 핀·고정 핀·길게 누르기)
@@ -190,13 +193,20 @@ app/src/main/java/com/youngsu/pinlink/
 
 ## 검증한 것 / 못 한 것
 
+- v1.1.1 (2026-12-01) — **채팅·무전·복귀 수정(11-30) + 종료 버튼(`8da5fdf`, 12-01) + 인앱 리뷰** 병합 빌드
+- `./gradlew testDebugUnitTest` — 단위 테스트 **8/8**(`QuitFlowTest`: 종료 시 공유 중지·서비스 정지·화면 종료·자동 재개 없음)
+- `./gradlew lintDebug` — **error 0 · warning 21** · `assembleDebug` · `bundleRelease`(Topster 업로드 키 서명, `CN=Topster` 확인) 통과
+- `bash tools/ui-smoke/run.sh` — **57개 통과**(기존 46 + `QuitFlowTest` 8 + `V111ReviewTest` 3: 버전마다 한 번 게이트·주입 실행기·실패해도 안 죽음)
+- 인앱 리뷰: '계속 공유'(ShareMode.ALWAYS)를 켠 순간 `AppPrefs.reviewAskedVersion` 으로 **versionCode 마다 한 번만** 요청, PlayCore 없는 기기에서는 조용히 넘어간다
+- APK `downloads/pinlink.apk` — versionCode **14** / **1.1.1**, 11,513,331 B, debug 서명(`CN=Android Debug`, 인증서 SHA-256 `b726a105…b6f2cd` — 11-30 APK 와 동일) · AAB `downloads/pinlink-release.aab` — 6,651,413 B, `CN=Topster`
 - v1.1.1 (2026-11-30) — `./gradlew lintDebug` **error 0 · warning 21**(v1.1.0 과 같음: 더 새 라이브러리 알림·미사용 리소스) · `assembleDebug` · `bundleRelease`(Topster 업로드 키 서명, `CN=Topster` 확인) 통과
 - `bash tools/logic-check/run.sh` — v1.1.1 **520 PASS / 0 FAIL** (조건 URL `?` 조합·`limitToFirst`·`newestChatId`·무전 소리 길·`viewportFor` 함께 보기 20여 개 추가)
 - `bash tools/rtdb-check/run.sh` — v1.1.1 실서버(RTDB `pinlink-live`) **30/30 통과** — `orderBy="$key"&limitToFirst` 가 **최신 글부터** 주고, v1.1.0 의 `…json&orderBy=…` 주소는 **404**(채팅이 안 되던 원인), `limitToLast` 는 가장 오래된 글부터 주는 것을 실제 서버로 확인
 - `bash tools/server-check/run.sh` — v1.1.1 실서버 **33/33 통과** · `python3 tools/map-js-check/check.py` — **54개 통과**(함께 보기 `setFollowView` 6개 추가)
 - `bash tools/ui-smoke/run.sh` — v1.1.1 **46개 통과**(`V111FixTest` 8개: 채팅 폴링→채팅창 반영·내 글 유지·MIC 우선 녹음·권한 없을 때 버튼 안 굳음·복귀 시 나+상대 자동 맞춤, `V111PreviewTest` 3개 포함)
 - 미리보기: `downloads/pinlink-v111-map.png`(지도가 나+동료를 모두 담고 채팅창에 첫 글부터 보임) · `pinlink-v111-chat.png` · `pinlink-v111-radio.png`(누르는 동안 '말하는 중…')
-- 기기에서 직접 확인하지 못한 것: 실제 마이크 소리 크기·블루투스 헬멧 재생, 두 대의 실제 폰 사이 왕복(서버 쿼리·Robolectric 까지만 확인)
+- 기기에서 직접 확인하지 못한 것: 실제 마이크 소리 크기·블루투스 헬멧 재생, 두 대의 실제 폰 사이 왕복(서버 쿼리·Robolectric 까지만 확인), **종료 버튼 뒤 알림·최근 앱 목록 제거와 상대 폰의 '숨김' 전환**, **'계속 공유' 뒤 실제 별점 팝업이 뜨는지**(Play 스토어가 정한다)
+- v1.1.1 (2026-12-01, `8da5fdf` 종료 버튼만 있던 상대 브랜치 단독 빌드) — `./gradlew testDebugUnitTest lintDebug assembleDebug` 통과: 단위 테스트 **8/8**, `lintDebug` **error 0 · warning 60**, `assembleDebug` 성공. APK `downloads/PinLink-debug.apk` — versionCode **14** / **1.1.1**, 11,488,719 B, debug 서명(`CN=Android Debug`, 인증서 SHA-256 `A9:4C:AB:89:…:B4:DE`)
 - v1.1.0 (2026-11-29) — `./gradlew lintDebug` **error 0 · warning 21**(모두 경고: 더 새 라이브러리 알림·미사용 리소스) · `assembleDebug` · `bundleRelease` 통과
 - `bash tools/logic-check/run.sh` — v1.1.0 **488 PASS / 0 FAIL** (v1.0.11 422 + 여러 방 21·RTDB 코덱 26·무전 10·핀 속도표 9)
 - `bash tools/rtdb-check/run.sh` — v1.1.0 실서버(RTDB `pinlink-live`) **26/26 통과** (뿌리 차단 401 · 방/약속/멤버 9키/채팅 `orderBy=$key`/무전 base64 저장·조회·삭제·정리)

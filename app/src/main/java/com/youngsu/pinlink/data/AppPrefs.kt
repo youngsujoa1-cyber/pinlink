@@ -89,6 +89,11 @@ class AppPrefs private constructor(context: Context) {
         get() = prefs.getLong(KEY_EXPIRES_AT, 0L)
         set(value) = prefs.edit().putLong(KEY_EXPIRES_AT, value).apply()
 
+    /** 인앱 리뷰(별점 팝업)를 마지막으로 요청한 versionCode — 버전마다 한 번만 조용히 묻는다 (v1.1.1) */
+    var reviewAskedVersion: Int
+        get() = prefs.getInt(KEY_REVIEW_ASKED_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_REVIEW_ASKED_VERSION, value).apply()
+
     /** 백그라운드 위치 명시적 안내를 한 번 읽고 동의했는지 (Play 정책: 매번 다시 보여 줄 필요는 없지만 설정에서 다시 볼 수 있다) */
     var disclosureAccepted: Boolean
         get() = prefs.getBoolean(KEY_DISCLOSURE, false)
@@ -142,6 +147,7 @@ class AppPrefs private constructor(context: Context) {
         private const val KEY_DISCLOSURE = "disclosure_accepted"
         private const val KEY_ROOMS = "rooms"
         private const val KEY_RADIO_AUTOPLAY = "radio_autoplay"
+        private const val KEY_REVIEW_ASKED_VERSION = "review_asked_version"
 
         @Volatile private var instance: AppPrefs? = null
 

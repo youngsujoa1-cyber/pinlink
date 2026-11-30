@@ -48,4 +48,13 @@
     <string name="status_sharing">Partage en cours</string>
     <string name="status_hidden">Masqué</string>
     <string name="toast_joined">Vous avez rejoint le salon</string>
+
+    <!-- Quitter (v1.1.1) -->
+    <string name="quit_button">Quitter</string>
+    <string name="quit_section">Quitter l\'app</string>
+    <string name="quit_title">Quitter PinLink ?</string>
+    <string name="quit_body">Le partage de position et le service en arrière-plan s\'arrêtent, et l\'app se ferme complètement. Vos salons et discussions sont conservés.</string>
+    <string name="quit_confirm">Quitter</string>
+    <string name="quit_toast">Partage de position arrêté — fermeture de PinLink</string>
+    <string name="quit_settings_body">Arrête le partage de position et le service en arrière-plan (la notification) et ferme complètement l\'app. Les salons et discussions sont conservés.</string>
 </resources>

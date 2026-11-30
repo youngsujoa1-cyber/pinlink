@@ -48,4 +48,13 @@
     <string name="status_sharing">Sedang berbagi</string>
     <string name="status_hidden">Tersembunyi</string>
     <string name="toast_joined">Anda bergabung ke ruang</string>
+
+    <!-- Keluar (v1.1.1) -->
+    <string name="quit_button">Keluar</string>
+    <string name="quit_section">Keluar aplikasi</string>
+    <string name="quit_title">Keluar dari PinLink?</string>
+    <string name="quit_body">Berbagi lokasi dan layanan latar belakang berhenti, lalu aplikasi tertutup sepenuhnya. Ruang dan obrolan tetap ada.</string>
+    <string name="quit_confirm">Keluar</string>
+    <string name="quit_toast">Berbagi lokasi berhenti — menutup PinLink</string>
+    <string name="quit_settings_body">Menghentikan berbagi lokasi dan layanan latar belakang (notifikasi) lalu menutup aplikasi sepenuhnya. Ruang dan obrolan tetap ada.</string>
 </resources>

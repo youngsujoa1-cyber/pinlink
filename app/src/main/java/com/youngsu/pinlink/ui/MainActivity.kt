@@ -30,6 +30,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.youngsu.pinlink.BuildConfig
 import com.youngsu.pinlink.CrashLog
 import com.youngsu.pinlink.R
 import com.youngsu.pinlink.ads.AdManager
@@ -41,6 +42,7 @@ import com.youngsu.pinlink.data.PinSession
 import com.youngsu.pinlink.data.Sync
 import com.youngsu.pinlink.data.SyncFailure
 import com.youngsu.pinlink.data.SyncFault
+import com.youngsu.pinlink.review.InAppReview
 
 /**
  * PinLink 의 유일한 화면 — 지도 / 방 / 설정 탭과 하단 배너 광고.
@@ -67,6 +69,9 @@ class MainActivity : AppCompatActivity() {
     private var lastStructureKey = ""
     private var pendingPermission: ((Boolean) -> Unit)? = null
     private var backgroundAsked = false
+
+    /** '종료' 를 누른 뒤 — 확인 창이 두 번 뜨거나 종료가 겹치지 않게 */
+    private var quitting = false
 
     /** 화면 골격을 끝까지 만들었는가 — 만들다 실패하면 안내 화면만 보여 주고 앱은 살려 둔다 */
     private var ready = false
@@ -260,6 +265,8 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (!ready) return
+        // 종료 중에는 이미 서비스·위치를 내렸다 — 다시 켜지 않게 손대지 않는다
+        if (quitting) return
         runCatching {
             PinSession.removeListener(sessionListener)
             PinSession.setUiVisible(false)
@@ -461,6 +468,8 @@ class MainActivity : AppCompatActivity() {
             if (granted) {
                 PinSession.applyMode(mode)
                 toast(getString(R.string.toast_sharing_started))
+                // 공유를 '계속' 켜 둔 순간 — 버전마다 한 번만 조용히 별점 팝업 (실패해도 그대로 진행)
+                if (mode == ShareMode.ALWAYS) maybeAskForReview()
             } else {
                 PinSession.applyMode(ShareMode.PAUSED)
             }
@@ -468,9 +477,58 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ------------------------------------------------------- 인앱 리뷰 (v1.1.1)
+
+    /**
+     * Google Play 인앱 리뷰(별점 팝업) — **버전(versionCode)마다 한 번만** 요청한다.
+     * PlayCore 가 없는 기기·에뮬레이터에서는 [InAppReview] 가 조용히 넘어가므로 공유 화면은 그대로다.
+     */
+    private fun maybeAskForReview() {
+        if (isFinishing || isDestroyed) return
+        runCatching {
+            val prefs = AppPrefs.get(this)
+            if (prefs.reviewAskedVersion >= BuildConfig.VERSION_CODE) return
+            prefs.reviewAskedVersion = BuildConfig.VERSION_CODE
+            InAppReview.request(this)
+        }
+    }
+
     fun openMeetingPicker() {
         bottomNav.selectedItemId = R.id.nav_map
         mapScreen.startPick()
+    }
+
+    // ------------------------------------------------------------------ 완전 종료 (v1.1.1)
+
+    /**
+     * '종료' — 실수 방지를 위해 한 번 묻는다.
+     * 앱을 닫아도 살아 있던 위치 공유·포그라운드 서비스까지 모두 내린다.
+     */
+    fun confirmQuit() {
+        if (isFinishing || isDestroyed || quitting) return
+        Dialogs.confirm(
+            this,
+            getString(R.string.quit_title),
+            getString(R.string.quit_body),
+            getString(R.string.quit_confirm),
+            getString(R.string.cancel),
+            destructive = true
+        ) { quitNow() }
+    }
+
+    /**
+     * 실제 종료 — 위치 공유 중지(서버에 '숨김' 전송) → 서비스·알림·위치·무전 정지 →
+     * 액티비티와 최근 앱 목록에서까지 내린다([finishAffinity] + [finishAndRemoveTask]).
+     */
+    private fun quitNow() {
+        if (quitting) return
+        quitting = true
+        runCatching { main.removeCallbacksAndMessages(null) }
+        toast(getString(R.string.quit_toast))
+        PinSession.quitEverything {
+            runCatching { finishAffinity() }
+            runCatching { finishAndRemoveTask() }
+        }
     }
 
     fun confirmLeaveRoom() {

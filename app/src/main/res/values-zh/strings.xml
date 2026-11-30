@@ -246,4 +246,13 @@
     <string name="radio_play">播放</string>
     <string name="radio_length">%1$s 秒</string>
     <string name="radio_privacy_note">语音只在按住按钮期间录制，几分钟后自动消失。</string>
+
+    <!-- 退出 (v1.1.1) -->
+    <string name="quit_button">退出</string>
+    <string name="quit_section">退出应用</string>
+    <string name="quit_title">要退出 PinLink 吗？</string>
+    <string name="quit_body">位置共享和后台服务都会停止，应用完全关闭。房间和聊天会保留。</string>
+    <string name="quit_confirm">退出</string>
+    <string name="quit_toast">已停止位置共享，正在退出</string>
+    <string name="quit_settings_body">停止位置共享和后台服务（通知）并完全关闭应用。房间和聊天会保留。</string>
 </resources>

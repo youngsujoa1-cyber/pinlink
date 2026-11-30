@@ -246,4 +246,13 @@
     <string name="radio_play">再生</string>
     <string name="radio_length">%1$s秒</string>
     <string name="radio_privacy_note">音声はボタンを押している間だけ録音され、数分で消えます。</string>
+
+    <!-- 終了 (v1.1.1) -->
+    <string name="quit_button">終了</string>
+    <string name="quit_section">アプリを終了</string>
+    <string name="quit_title">PinLinkを終了しますか？</string>
+    <string name="quit_body">位置情報の共有とバックグラウンドサービスがすべて止まり、アプリが完全に閉じます。ルームとチャットはそのまま残ります。</string>
+    <string name="quit_confirm">終了</string>
+    <string name="quit_toast">位置情報の共有を止めて終了します</string>
+    <string name="quit_settings_body">位置情報の共有とバックグラウンドサービス（通知）をすべて止めて、アプリを完全に閉じます。ルームとチャットはそのまま残ります。</string>
 </resources>
