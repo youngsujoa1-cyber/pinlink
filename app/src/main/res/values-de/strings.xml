@@ -48,4 +48,13 @@
     <string name="status_sharing">Wird geteilt</string>
     <string name="status_hidden">Verborgen</string>
     <string name="toast_joined">Du bist dem Raum beigetreten</string>
+
+    <!-- Beenden (v1.1.1) -->
+    <string name="quit_button">Beenden</string>
+    <string name="quit_section">App beenden</string>
+    <string name="quit_title">PinLink beenden?</string>
+    <string name="quit_body">Standortfreigabe und Hintergrunddienst stoppen und die App wird vollständig geschlossen. Räume und Chats bleiben erhalten.</string>
+    <string name="quit_confirm">Beenden</string>
+    <string name="quit_toast">Standortfreigabe gestoppt — PinLink wird beendet</string>
+    <string name="quit_settings_body">Stoppt die Standortfreigabe und den Hintergrunddienst (die Benachrichtigung) und schließt die App vollständig. Räume und Chats bleiben erhalten.</string>
 </resources>

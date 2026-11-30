@@ -48,4 +48,13 @@
     <string name="status_sharing">Đang chia sẻ</string>
     <string name="status_hidden">Đã ẩn</string>
     <string name="toast_joined">Bạn đã vào phòng</string>
+
+    <!-- Thoát (v1.1.1) -->
+    <string name="quit_button">Thoát</string>
+    <string name="quit_section">Thoát ứng dụng</string>
+    <string name="quit_title">Thoát PinLink?</string>
+    <string name="quit_body">Chia sẻ vị trí và dịch vụ chạy nền sẽ dừng, ứng dụng đóng hoàn toàn. Phòng và trò chuyện vẫn còn.</string>
+    <string name="quit_confirm">Thoát</string>
+    <string name="quit_toast">Đã dừng chia sẻ vị trí — đang thoát PinLink</string>
+    <string name="quit_settings_body">Dừng chia sẻ vị trí và dịch vụ chạy nền (thông báo) rồi đóng hoàn toàn ứng dụng. Phòng và trò chuyện vẫn còn.</string>
 </resources>

@@ -49,8 +49,8 @@ android {
         applicationId = "com.youngsu.pinlink"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.1.0"
+        versionCode = 14
+        versionName = "1.1.1"
 
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
@@ -72,6 +72,19 @@ android {
     }
 
     signingConfigs {
+        // 디버그 APK 서명 키 — 기본값은 ~/.android/debug.keystore.
+        // 홈 디렉터리를 찾지 못하는 빌드 환경에서는 local.properties 의 DEBUG_KEYSTORE 로 지정한다.
+        // (저장소에는 키가 들어가지 않는다 — local.properties 는 .gitignore 대상)
+        val debugStore = prop("DEBUG_KEYSTORE")
+        if (debugStore.isNotEmpty()) {
+            getByName("debug") {
+                storeFile = file(debugStore)
+                storePassword = prop("DEBUG_KEYSTORE_PASSWORD", "android")
+                keyAlias = prop("DEBUG_KEY_ALIAS", "androiddebugkey")
+                keyPassword = prop("DEBUG_KEY_PASSWORD", "android")
+            }
+        }
+
         if (keystorePropertiesFile != null) {
             create("release") {
                 val storeFileName = keystoreProperties.getProperty("storeFile")
@@ -152,4 +165,7 @@ dependencies {
     implementation(libs.play.services.location)
     // play-services-ads 가 요구하는 ListenableFuture (오프라인 캐시에 있는 버전으로 고정)
     implementation(libs.guava)
+
+    // v1.1.1 — '종료' 동작(위치 공유 중지·서비스 정지·화면 종료)을 JVM 에서 고정하는 단위 테스트
+    testImplementation(libs.junit)
 }

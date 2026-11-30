@@ -53,6 +53,8 @@ class MapScreen(private val host: MainActivity) {
     private val roomSwitcher: RoomSwitcher = RoomSwitcher(host)
     /** 꾹 눌러 말하는 무전 버튼 (v1.1.0) */
     private val ptt: PttButton = PttButton(host)
+    /** 방 칩 줄 오른쪽 끝의 '종료' (v1.1.1) */
+    private val quitButton: LinearLayout
     private val demoBanner: TextView
     private val statusPill: TextView
     private val speedPill: TextView
@@ -212,7 +214,33 @@ class MapScreen(private val host: MainActivity) {
             addView(styleButton, LinearLayout.LayoutParams(act.dp(36f), act.dp(36f)).apply { leftMargin = gap })
             isBaselineAligned = false
         }
-        topBar.addView(roomSwitcher.view, LinearLayout.LayoutParams(
+        // 방 칩 줄 오른쪽 끝의 '종료' — 앱을 닫아도 살아 있던 위치 공유·포그라운드 서비스를
+        // 한 번에 끄고 나가는 버튼 (v1.1.1). 지도 위에서 바로 보이도록 첫 줄에 둔다.
+        quitButton = Ui.row(act).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = act.dpf(999f)
+                setColor(act.getColor(R.color.glass_strong))
+                setStroke(act.dp(1f), act.getColor(R.color.danger))
+            }
+            setPadding(act.dp(10f), act.dp(5f), act.dp(12f), act.dp(5f))
+            addView(
+                Ui.icon(act, R.drawable.ic_exit, 13f, act.getColor(R.color.danger)),
+                LinearLayout.LayoutParams(act.dp(13f), act.dp(13f)).apply { rightMargin = act.dp(5f) }
+            )
+            addView(
+                Ui.text(act, act.getString(R.string.quit_button), 11.5f, act.getColor(R.color.danger), bold = true)
+            )
+            contentDescription = act.getString(R.string.quit_title)
+            Ui.clickable(this) { host.confirmQuit() }
+        }
+        val roomLine = Ui.row(act).apply {
+            isBaselineAligned = false
+            addView(roomSwitcher.view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 1f })
+            addView(quitButton, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = act.dp(6f) })
+        }
+        topBar.addView(roomLine, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = act.dp(7f) })
         topBar.addView(chipLine, LinearLayout.LayoutParams(
@@ -744,6 +772,28 @@ class MapScreen(private val host: MainActivity) {
         column.addView(note, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = act.dp(14f) })
+
+        // 시작 화면에서도 앱을 끌 수 있게 — 방에 들어가기 전에도 공유·서비스가 살아 있을 수 있다 (v1.1.1)
+        val quitRow = Ui.row(act).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = act.dpf(999f)
+                setColor(act.getColor(R.color.glass_strong))
+                setStroke(act.dp(1f), act.getColor(R.color.danger))
+            }
+            setPadding(act.dp(12f), act.dp(8f), act.dp(14f), act.dp(8f))
+            addView(
+                Ui.icon(act, R.drawable.ic_exit, 14f, act.getColor(R.color.danger)),
+                LinearLayout.LayoutParams(act.dp(14f), act.dp(14f)).apply { rightMargin = act.dp(6f) }
+            )
+            addView(Ui.text(act, act.getString(R.string.quit_button), 12.5f, act.getColor(R.color.danger), bold = true))
+            Ui.clickable(this) { host.confirmQuit() }
+        }
+        column.addView(quitRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = act.dp(16f)
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
 
         return scroll
     }

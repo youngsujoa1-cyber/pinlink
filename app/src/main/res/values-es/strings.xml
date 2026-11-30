@@ -246,4 +246,13 @@
     <string name="radio_play">Reproducir</string>
     <string name="radio_length">%1$s s</string>
     <string name="radio_privacy_note">La voz se graba solo mientras mantienes el botón y se borra a los pocos minutos.</string>
+
+    <!-- Salir (v1.1.1) -->
+    <string name="quit_button">Salir</string>
+    <string name="quit_section">Salir de la app</string>
+    <string name="quit_title">¿Salir de PinLink?</string>
+    <string name="quit_body">La ubicación deja de compartirse, el servicio en segundo plano se detiene y la app se cierra del todo. Tus salas y chats se quedan como están.</string>
+    <string name="quit_confirm">Salir</string>
+    <string name="quit_toast">Ubicación detenida — cerrando PinLink</string>
+    <string name="quit_settings_body">Detiene la ubicación compartida y el servicio en segundo plano (la notificación) y cierra la app del todo. Las salas y los chats se quedan como están.</string>
 </resources>

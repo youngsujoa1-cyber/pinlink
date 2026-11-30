@@ -68,6 +68,9 @@ class MainActivity : AppCompatActivity() {
     private var pendingPermission: ((Boolean) -> Unit)? = null
     private var backgroundAsked = false
 
+    /** '종료' 를 누른 뒤 — 확인 창이 두 번 뜨거나 종료가 겹치지 않게 */
+    private var quitting = false
+
     /** 화면 골격을 끝까지 만들었는가 — 만들다 실패하면 안내 화면만 보여 주고 앱은 살려 둔다 */
     private var ready = false
 
@@ -258,6 +261,8 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (!ready) return
+        // 종료 중에는 이미 서비스·위치를 내렸다 — 다시 켜지 않게 손대지 않는다
+        if (quitting) return
         runCatching {
             PinSession.removeListener(sessionListener)
             PinSession.setUiVisible(false)
@@ -469,6 +474,39 @@ class MainActivity : AppCompatActivity() {
     fun openMeetingPicker() {
         bottomNav.selectedItemId = R.id.nav_map
         mapScreen.startPick()
+    }
+
+    // ------------------------------------------------------------------ 완전 종료 (v1.1.1)
+
+    /**
+     * '종료' — 실수 방지를 위해 한 번 묻는다.
+     * 앱을 닫아도 살아 있던 위치 공유·포그라운드 서비스까지 모두 내린다.
+     */
+    fun confirmQuit() {
+        if (isFinishing || isDestroyed || quitting) return
+        Dialogs.confirm(
+            this,
+            getString(R.string.quit_title),
+            getString(R.string.quit_body),
+            getString(R.string.quit_confirm),
+            getString(R.string.cancel),
+            destructive = true
+        ) { quitNow() }
+    }
+
+    /**
+     * 실제 종료 — 위치 공유 중지(서버에 '숨김' 전송) → 서비스·알림·위치·무전 정지 →
+     * 액티비티와 최근 앱 목록에서까지 내린다([finishAffinity] + [finishAndRemoveTask]).
+     */
+    private fun quitNow() {
+        if (quitting) return
+        quitting = true
+        runCatching { main.removeCallbacksAndMessages(null) }
+        toast(getString(R.string.quit_toast))
+        PinSession.quitEverything {
+            runCatching { finishAffinity() }
+            runCatching { finishAndRemoveTask() }
+        }
     }
 
     fun confirmLeaveRoom() {

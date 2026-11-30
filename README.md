@@ -3,7 +3,7 @@
 친구·가족·동료가 **6자리 방 코드**로 같은 방에 들어와 서로의 위치를 한 지도에서 보는 안드로이드 앱입니다.
 플레이스토어 출시와 AdMob 광고 수익화를 전제로 만들었고, v1.1.0 부터 첫 실행에서 **12개 언어**(한국어·영어·일본어·중국어·스페인어·포르투갈어·프랑스어·독일어·인도네시아어·베트남어·힌디어·아랍어)와 **기기 언어 따르기**를 원형 국기 카드로 고릅니다.
 
-- 패키지 `com.youngsu.pinlink` · versionCode `13` · versionName `1.1.0` · minSdk 26 / targetSdk 36
+- 패키지 `com.youngsu.pinlink` · versionCode `14` · versionName `1.1.1` · minSdk 26 / targetSdk 36
 - 지도(하이브리드): **국내는 네이버 지도(JavaScript API v3, WebView)**, **해외는 CARTO 512×512(@2x) 베이스맵**(Canvas 직접 그리기)으로 자동 전환합니다. 대한민국 범위(위도 33.0~38.9, 경도 124.5~132.0)면 네이버, 그 밖이거나 네이버 지도가 뜨지 않으면 CARTO — 지금 떠 있는 지도는 화면 우측 상단 배지(`NAVER` / `CARTO`)에 표시합니다. 어두운/밝은 지도는 두 지도 모두에서 1탭 전환되고 고른 스타일은 앱에 저장됩니다. 네이버 키(`NAVER_MAP_CLIENT_ID`)가 없으면 전 세계를 CARTO 로만 그립니다.
 - 동기화: **Firebase Realtime Database REST**(`HttpURLConnection`, 외부 SDK 없음)가 기본 통로입니다 — PinLink 전용 무료 프로젝트 `pinlink-live` 의 RTDB(싱가포르 `asia-southeast1`, Spark 월 10GB)를 씁니다. RTDB 가 없거나 막히면(404·권한) 이번 실행에서 **Firestore REST** 로 자동 폴백하고, 키가 비어 있는 빌드는 데모 모드(친구 2명 시뮬레이션)로 내려갑니다.
 - 위치(v1.0.11): **Google Play Services 정밀 융합 위치**(`play-services-location` 21.0.1 · `FusedLocationProviderClient`, `PRIORITY_HIGH_ACCURACY` 2.5초·최소 이동 0m)를 1순위로 쓰고, Play Services 가 없는 기기에서는 기존 `LocationManager`(시스템 융합 · GPS · 기지국)로 돌아갑니다. 최근 2분 안에 정밀 위치(≤50m)가 있었으면 기지국 대략 위치(>150m)는 버립니다.
@@ -17,6 +17,7 @@
 | **여러 방 동시 참여 (v1.1.0)** | 가족방·대리방처럼 **방을 최대 5개까지 함께** 들고 있을 수 있습니다. 지도·방·채팅 화면 위쪽 칩(`FAMLY1` `DAERI8` `+`)으로 활성 방을 즉시 바꾸고, **방마다 공유 모드·채팅·약속 장소·무전**이 따로 유지됩니다. 한 방을 나가도 보던 방이 아니면 그대로 있고, 보던 방을 나가면 다음 방으로 넘어갑니다. 방 목록 카드에 `보는 중`·남은 시간(`8시간 · 7:59:58`)·나가기가 보입니다 |
 | **인터넷 무전 (v1.1.0)** | 지도 오른쪽 아래 **꾹 눌러 말하는(PTT) 마이크 버튼**. 누르고 있는 동안만 녹음(AAC, 최대 15초)해 방 멤버에게 보내고, 받은 무전은 자동으로 이어서 재생합니다. 블루투스 이어폰·헬멧이 붙어 있으면 SCO 로 보내고, 스피커폰 상태를 복원합니다. 서버에는 최근 12개만 남기고 오래된 것은 지웁니다. 설정에서 자동 재생을 끄면 메시지를 눌러 들을 수 있습니다 |
 | **핀 아래 상시 속도 (v1.1.0)** | 핀을 **누르지 않아도** 내 점·상대방 핀의 이름표에 `홍 · 42 km/h` 처럼 속도가 늘 함께 붙습니다(네이버 지도 HTML `labelHtml` + CARTO 지도 `MemberMapView` 둘 다). 서 있는 사람은 골드 대신 회색 `정지`(언어별 번역)로 바뀌고, 300km/h 를 넘는 GPS 튐은 300 으로 자릅니다 |
+| **종료 버튼 (v1.1.1)** | 지도 위쪽 방 칩 줄 오른쪽 끝과 설정 맨 아래에 **`종료`** 버튼(가로 한 줄, 아이콘+글자)이 있습니다. 누르면 확인 창을 한 번 띄운 뒤 **위치 공유 중지 → 포그라운드 서비스·알림 정지 → 위치 측정·무전·폴링 타이머 정지 → 액티비티·태스크 종료**까지 한 번에 처리합니다. 방·채팅·약속 장소는 남으므로 다시 열면 그대로이고 위치만 '숨김'에서 시작합니다(자동 재개 없음). 12개 언어 모두 번역 |
 | 공유 모드 | 계속 공유(상시 백그라운드) · 1시간 · 3시간 · 8시간 · 24시간 · 일시정지(내 위치 숨기기). 시간이 끝나면 스스로 멈춤 |
 | 백그라운드 | `foregroundServiceType="location"` 포그라운드 서비스 + 계속 뜨는 알림(중지 버튼). 앱을 닫아도 공유 |
 | 정책 | 백그라운드 위치를 요청하기 전 **명시적 안내(Prominent Disclosure)** 필수, 동의 전에는 시스템 권한 창을 띄우지 않음 |
@@ -188,6 +189,8 @@ app/src/main/java/com/youngsu/pinlink/
   - `app-ads.txt`: <https://youngsujoa1-cyber.github.io/pinlink/app-ads.txt> (AdMob 크롤러가 보는 도메인 루트는 `youngsujoa1-cyber.github.io` 라서, 루트 저장소 `youngsujoa1-cyber.github.io` 에도 같은 파일이 있어야 인증된다)
 
 ## 검증한 것 / 못 한 것
+
+- v1.1.1 (2026-12-01) — `./gradlew testDebugUnitTest lintDebug assembleDebug` 통과: 단위 테스트 **8/8**(`QuitFlowTest` — 종료 시 공유 중지·서비스 정지·화면 종료·자동 재개 없음), `lintDebug` **error 0 · warning 60**, `assembleDebug` 성공. APK `downloads/PinLink-debug.apk` — versionCode **14** / **1.1.1**, 11,488,719 B, debug 서명(`CN=Android Debug`, 인증서 SHA-256 `A9:4C:AB:89:…:B4:DE`) · `apksigner verify` 통과(v2 서명)
 
 - v1.1.0 (2026-11-29) — `./gradlew lintDebug` **error 0 · warning 21**(모두 경고: 더 새 라이브러리 알림·미사용 리소스) · `assembleDebug` · `bundleRelease` 통과
 - `bash tools/logic-check/run.sh` — v1.1.0 **488 PASS / 0 FAIL** (v1.0.11 422 + 여러 방 21·RTDB 코덱 26·무전 10·핀 속도표 9)

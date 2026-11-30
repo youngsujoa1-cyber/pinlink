@@ -147,6 +147,9 @@ class ShareService : Service() {
     override fun onDestroy() {
         PinSession.removeListener(watcher)
         PinSession.onServiceStopped()
+        // 서비스가 내려가면 포그라운드 알림도 같이 사라져야 한다 — 남아 있으면
+        // 앱을 끝냈는데 알림으로 다시 들어오게 된다(v1.1.1 '종료')
+        clearNotification(this)
         super.onDestroy()
     }
 
@@ -158,5 +161,16 @@ class ShareService : Service() {
 
         /** 알림의 '중지' 버튼 */
         const val ACTION_STOP = "com.youngsu.pinlink.action.STOP_SHARING"
+
+        /**
+         * 공유 알림을 지운다 — 앱 종료(v1.1.1)에서 서비스가 내려간 뒤 캐시된 알림이 남지 않게.
+         * 여러 번 불러도 안전하다.
+         */
+        fun clearNotification(context: Context) {
+            runCatching {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                manager.cancel(NOTIFICATION_ID)
+            }
+        }
     }
 }

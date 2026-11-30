@@ -28,6 +28,7 @@ import com.youngsu.pinlink.core.Fix
 import com.youngsu.pinlink.core.MeetingPoint
 import com.youngsu.pinlink.core.Member
 import com.youngsu.pinlink.core.PinLogic
+import com.youngsu.pinlink.core.QuitFlow
 import com.youngsu.pinlink.core.RadioClip
 import com.youngsu.pinlink.core.RadioCodec
 import com.youngsu.pinlink.core.RoomEntry
@@ -36,6 +37,7 @@ import com.youngsu.pinlink.core.RtdbCodec
 import com.youngsu.pinlink.core.ShareMode
 import com.youngsu.pinlink.location.ShareService
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * 앱의 상태 한 곳 — 내 프로필·**여러 방**·공유 모드·내 위치·방 멤버·약속 장소·무전.
@@ -976,7 +978,10 @@ object PinSession {
     }
 
     private fun myMember(hidden: Boolean = false): Member? {
-        val fix = myFix ?: return null
+        // 숨김 전송은 마지막으로 머문 자리로도 보낼 수 있다 — 측정이 잠깐 끊긴 순간에 앱을 끝내도
+        // 방에 남은 사람에게 내 핀이 '공유 중'으로 남지 않게 (v1.1.1)
+        val fix = myFix ?: if (hidden) stayAnchor else null
+        if (fix == null) return null
         val now = System.currentTimeMillis()
         return Member(
             id = prefs.deviceId,
@@ -994,18 +999,40 @@ object PinSession {
         )
     }
 
-    /** 그 방에 내 위치를 올린다. force 는 공유 시작·숨김·방 입장 같은 수동 즉시 전송에만 */
-    private fun uploadMine(code: String, force: Boolean = false, hidden: Boolean = false) {
-        if (code.isEmpty()) return
-        val runtime = runtimes[code] ?: return
+    /**
+     * 그 방에 내 위치를 올린다. force 는 공유 시작·숨김·방 입장 같은 수동 즉시 전송에만.
+     * [onDone] 은 전송을 시도하지 못했든 응답이 왔든 **한 번** 불린다 — 앱 종료가 마지막 전송을
+     * 기다렸다가 화면을 닫는 데 쓴다(v1.1.1).
+     */
+    private fun uploadMine(
+        code: String,
+        force: Boolean = false,
+        hidden: Boolean = false,
+        onDone: (() -> Unit)? = null
+    ) {
+        if (code.isEmpty()) {
+            onDone?.invoke()
+            return
+        }
+        val runtime = runtimes[code]
         val entry = ledger.firstOrNull { it.code == code }
         // 숨김 전송이 아니면 그 방이 공유 중이어야 한다
-        if (!hidden && entry?.sharingNow(System.currentTimeMillis()) != true) return
+        if (!hidden && entry?.sharingNow(System.currentTimeMillis()) != true) {
+            onDone?.invoke()
+            return
+        }
+        if (runtime == null) {
+            onDone?.invoke()
+            return
+        }
         val now = System.currentTimeMillis()
         if (!force) {
             if (runtime.uploadFailed && runtime.lastUploadAt > 0L && now >= runtime.lastUploadAt &&
                 now - runtime.lastUploadAt < 5_000L
-            ) return
+            ) {
+                onDone?.invoke()
+                return
+            }
             val every = timing
             if (!PinLogic.shouldUpload(
                     lastUploadAt = runtime.lastUploadAt,
@@ -1017,9 +1044,16 @@ object PinSession {
                     uploadMeters = every.uploadMeters,
                     maxGapMs = every.uploadMs
                 )
-            ) return
+            ) {
+                onDone?.invoke()
+                return
+            }
         }
-        val member = myMember(hidden) ?: return
+        val member = myMember(hidden)
+        if (member == null) {
+            onDone?.invoke()
+            return
+        }
         runtime.lastUploadAt = now
         runtime.uploadedBefore = true
         engine.upload(code, member) { fault ->
@@ -1033,6 +1067,7 @@ object PinSession {
                 if (!demo) noteFault("member-upload", fault, code)
             }
             notifyChanged()
+            onDone?.invoke()
         }
     }
 
@@ -1706,10 +1741,88 @@ object PinSession {
         runCatching { app.stopService(Intent(app, ShareService::class.java)) }
     }
 
+    // ------------------------------------------------------------- 앱 완전 종료
+
+    /** 앱을 완전히 끝내는 중인가 — 늦게 도착한 응답이 서비스를 다시 살리지 않게 */
+    @Volatile private var quitting = false
+
+    /**
+     * 앱을 완전히 끝낸다 (v1.1.1 — '종료' 버튼).
+     *
+     * 1) 모든 방의 공유를 '숨김'으로 내리고, 서버에도 한 번 알린다 — 방에 남은 사람에게 내 핀이
+     *    계속 살아 있는 것처럼 보이지 않게.
+     * 2) 포그라운드 서비스(알림)·위치 측정·무전 녹음/재생·주기 타이머를 모두 내린다.
+     *    서비스가 완전히 내려가므로 앱을 닫은 뒤 알림이 다시 떠오르지 않는다.
+     * 3) 마지막 전송이 끝나거나 1.2초가 지나면 [onDone] 을 부른다(화면·태스크 종료는 부르는 쪽이 한다).
+     *
+     * 방 목록은 지우지 않는다 — 다시 열면 방·채팅·약속 장소 그대로, 위치만 숨김에서 시작한다.
+     */
+    fun quitEverything(onDone: () -> Unit) {
+        if (quitting) {
+            onDone()
+            return
+        }
+        quitting = true
+        // 무엇을 내릴지는 순수 로직(QuitFlow)이 정한다 — 단위 테스트로 고정해 둔다
+        val plan = QuitFlow.plan(ledger, System.currentTimeMillis())
+        // 1) 무전·녹음부터 즉시 끈다 (재생 중이면 스피커가 남는다)
+        if (plan.stopRadio) {
+            runCatching { Radio.cancelRecording() }
+            runCatching { Radio.stopPlayback() }
+            radioState = RadioState.IDLE
+        }
+        // 2) 모든 방의 공유를 멈춘다 — 서버에 알릴 방은 plan 이 들고 있다
+        ledger = QuitFlow.afterQuit(ledger)
+        for (runtime in runtimes.values) {
+            ledger.firstOrNull { it.code == runtime.entry.code }?.let { runtime.entry = it }
+        }
+        persist()
+        // 3) 화면·서비스·위치·타이머를 모두 내린다
+        uiVisible = false
+        chatOpen = false
+        inlineChatOpen = false
+        if (plan.cancelTimers) main.removeCallbacks(ticker)
+        if (plan.stopLocationUpdates) {
+            stopFixWatchdog()
+            stopLocationUpdates()
+        }
+        if (plan.stopService) {
+            stopService()
+            serviceRunning = false
+        }
+        if (plan.clearNotification) runCatching { ShareService.clearNotification(app) }
+        notifyChanged()
+        if (plan.sharingCodes.isEmpty()) {
+            onDone()
+            return
+        }
+        // 4) 서버에 '숨김'을 알린다 — 응답을 오래 기다리지 않는다(최대 1.2초)
+        val remaining = AtomicInteger(plan.sharingCodes.size)
+        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
+        val finish = {
+            if (finished.compareAndSet(false, true)) onDone()
+        }
+        val timeout = Runnable { finish() }
+        main.postDelayed(timeout, QUIT_UPLOAD_WAIT_MS)
+        for (code in plan.sharingCodes) {
+            uploadMine(code, force = true, hidden = true) {
+                main.post {
+                    if (remaining.decrementAndGet() <= 0) {
+                        main.removeCallbacks(timeout)
+                        finish()
+                    }
+                }
+            }
+        }
+    }
+
     // --------------------------------------------------------------------- 주기
 
     private val timing: PinLogic.PollTiming
         get() = PinLogic.timing(uiVisible, chatOpen || inlineChatOpen)
+
+    /** 종료할 때 서버에 '숨김'을 알리는 마지막 전송을 기다리는 시간 */
+    private const val QUIT_UPLOAD_WAIT_MS = 1_200L
 
     private val ticker = object : Runnable {
         override fun run() {

@@ -48,4 +48,13 @@
     <string name="status_sharing">Compartilhando</string>
     <string name="status_hidden">Oculto</string>
     <string name="toast_joined">Você entrou na sala</string>
+
+    <!-- Sair (v1.1.1) -->
+    <string name="quit_button">Sair</string>
+    <string name="quit_section">Sair do app</string>
+    <string name="quit_title">Sair do PinLink?</string>
+    <string name="quit_body">O compartilhamento de localização e o serviço em segundo plano param, e o app fecha por completo. Suas salas e conversas continuam.</string>
+    <string name="quit_confirm">Sair</string>
+    <string name="quit_toast">Localização parada — fechando o PinLink</string>
+    <string name="quit_settings_body">Para o compartilhamento de localização e o serviço em segundo plano (a notificação) e fecha o app por completo. As salas e conversas continuam.</string>
 </resources>

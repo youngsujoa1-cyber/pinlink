@@ -48,4 +48,13 @@
     <string name="status_sharing">साझा कर रहे हैं</string>
     <string name="status_hidden">छिपा हुआ</string>
     <string name="toast_joined">आप कमरे में शामिल हुए</string>
+
+    <!-- बंद करें (v1.1.1) -->
+    <string name="quit_button">बंद करें</string>
+    <string name="quit_section">ऐप बंद करें</string>
+    <string name="quit_title">PinLink बंद करें?</string>
+    <string name="quit_body">लोकेशन शेयरिंग और बैकग्राउंड सेवा दोनों बंद होंगे और ऐप पूरी तरह बंद हो जाएगा। आपके रूम और चैट वैसे ही रहेंगे।</string>
+    <string name="quit_confirm">बंद करें</string>
+    <string name="quit_toast">लोकेशन शेयरिंग बंद — PinLink बंद हो रहा है</string>
+    <string name="quit_settings_body">लोकेशन शेयरिंग और बैकग्राउंड सेवा (नोटिफ़िकेशन) बंद करके ऐप पूरी तरह बंद करता है। रूम और चैट वैसे ही रहते हैं।</string>
 </resources>
