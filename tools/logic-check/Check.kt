@@ -67,6 +67,8 @@ fun main() {
     rtdbChecks()
     radioChecks()
     pinSpeedLabelChecks()
+    chatPollChecks()
+    groupViewChecks()
     motionChecks()
     speedChecks()
     stayChecks()
@@ -1033,6 +1035,100 @@ fun rtdbChecks() {
     expectTrue("무전 본문", radio.contains("\"audio\":\"QUJD\"") && radio.contains("\"durMs\":3200"))
     expect("무전 키 정리", RtdbCodec.safeKey("b12/3#x"), "b123x")
     expect("무전 길이 표기", RtdbCodec.durationLabel(3200), "3.2")
+}
+
+// ------------------------------------- 채팅·무전 조회 쿼리 (v1.1.1)
+
+/**
+ * 2026-11-30 실기기: "마이크랑 채팅이 안 돼", "첫 글도 안 가던데".
+ *
+ * 원인은 앱이 만드는 조회 주소 두 가지였다.
+ *  ① 조건을 `&` 로 이어 붙여 `.../messages.json&orderBy=...` 라는 없는 경로를 불렀다 → RTDB 404.
+ *  ② 키가 '뒤집은 시각'이라 최신이 **앞쪽**인데 `limitToLast` 로 뒤에서 잘라 **가장 오래된 글**만 받았다.
+ */
+fun chatPollChecks() {
+    val base = "https://pinlink-live-default-rtdb.asia-southeast1.firebasedatabase.app"
+    val plain = RtdbCodec.restUrl(base, RtdbCodec.messagesPath("AB12CD"), "", RtdbCodec.chatQuery(40))
+    expect("조건은 ? 로 시작한다 (없는 경로 404 방지)", plain.startsWith("$base/rooms/AB12CD/messages.json?"), true)
+    expectTrue("주소에 '.json&' 가 없어야 한다: $plain", !plain.contains(".json&"))
+    expectTrue("최근 글은 limitToFirst 로 받는다: $plain", plain.contains("limitToFirst=40"))
+    expectTrue("limitToLast 를 쓰지 않는다", !plain.contains("limitToLast"))
+    expectTrue("키 정렬 조건", plain.contains("orderBy=%22%24key%22"))
+
+    val firstThenLimit = RtdbCodec.chatQuery(0)
+    expect("0건이면 1건으로 올린다", firstThenLimit, "orderBy=%22%24key%22&limitToFirst=1")
+    expect("너무 많이 요청해도 200건까지", RtdbCodec.chatQuery(999), "orderBy=%22%24key%22&limitToFirst=200")
+    expect("무전 조회", RtdbCodec.radioQuery(12), "orderBy=%22%24key%22&limitToFirst=12")
+    expect("무전은 50건까지", RtdbCodec.radioQuery(99), "orderBy=%22%24key%22&limitToFirst=50")
+
+    // 키와 조건을 함께 쓸 때는 ?auth=... 뒤에 & 로 잇는다
+    val withKey = RtdbCodec.restUrl(base, RtdbCodec.messagesPath("AB12CD"), "KEY", RtdbCodec.chatQuery(1))
+    expect("키 + 조건", withKey, "$base/rooms/AB12CD/messages.json?auth=KEY&orderBy=%22%24key%22&limitToFirst=1")
+    expect("조건이 없으면 그대로", RtdbCodec.restUrl(base, "rooms/AB12CD", "KEY"),
+        "$base/rooms/AB12CD.json?auth=KEY")
+
+    // '가장 새 글' — 서버가 어떤 순서로 주든 같은 답
+    val now = 1_800_000_000_000L
+    val older = ChatMessage(PinLogic.chatDocId(now - 5_000, "AAAAAA"), "dev2", "미나", "#FF2E63", "먼저", now - 5_000)
+    val newer = ChatMessage(PinLogic.chatDocId(now, "BBBBBB"), "dev2", "미나", "#FF2E63", "나중", now)
+    expect("최신 글 ID — 최신이 앞에 와도", PinLogic.newestChatId(listOf(newer, older)), newer.id)
+    expect("최신 글 ID — 옛 글이 앞에 와도", PinLogic.newestChatId(listOf(older, newer)), newer.id)
+    expect("글이 없으면 빈 문자열", PinLogic.newestChatId(emptyList()), "")
+    expect("빈 글은 무시", PinLogic.newestChatId(listOf(ChatMessage("id-x", "dev2", "미나", "#FF2E63", "", now))), "")
+
+    // 같은 밀리초에 두 사람이 보내면 ID 가 큰 쪽이 '나중' — 합치기(mergeChat) 정렬과 같은 규칙
+    val a = ChatMessage(PinLogic.chatDocId(now, "AAAAAA"), "dev1", "영수", "#E5C158", "가", now)
+    val b = ChatMessage(PinLogic.chatDocId(now, "BBBBBB"), "dev2", "미나", "#FF2E63", "나", now)
+    expect("같은 시각이면 ID 순서", PinLogic.newestChatId(listOf(a, b)), b.id)
+    expect("mergeChat 의 마지막과 같은 답", PinLogic.mergeChat(emptyList(), listOf(b, a)).last().id, PinLogic.newestChatId(listOf(a, b)))
+
+    // 재생 소리 길 — 블루투스가 없으면 스피커(미디어)로 크게 낸다
+    expect("블루투스 통화 기기가 있으면 통화 쪽", RadioCodec.route(true), RadioCodec.Route.BLUETOOTH_VOICE)
+    expect("없으면 스피커", RadioCodec.route(false), RadioCodec.Route.SPEAKER_MEDIA)
+}
+
+// ------------------------------------ 함께 보기 — 나와 동료가 모두 보이게 (v1.1.1)
+
+fun groupViewChecks() {
+    // 화면 1080x1800, 256px 타일 × 밀도 2.75 (xxhdpi)
+    val worldPx = 256.0 * 2.75
+    expect("점이 없으면 null", PinLogic.viewportFor(emptyList(), 1080.0, 1800.0, worldPx), null)
+
+    val one = PinLogic.viewportFor(listOf(37.3948 to 127.1112), 1080.0, 1800.0, worldPx)
+    expect("한 점은 그 자리를 기본 배율로", one?.lat?.let { kotlin.math.abs(it - 37.3948) < 1e-6 }, true)
+    expect("한 점의 배율", one?.zoom, 15f)
+
+    // 판교 → 강남 (약 18km) — 둘 다 보이도록 넓게
+    val two = PinLogic.viewportFor(listOf(37.3948 to 127.1112, 37.4979 to 127.0276), 1080.0, 1800.0, worldPx)
+    expectTrue("중심은 둘 사이", two != null && two.lat in 37.39..37.50 && two.lng in 127.02..127.12)
+    expectTrue("18km 떨어지면 배율을 낮춘다 (${two?.zoom})", two != null && two.zoom < 13f)
+    expectTrue("그래도 너무 멀리 보지는 않는다 (${two?.zoom})", two != null && two.zoom >= 8f)
+
+    // 60m 옆 — 확대해서 본다
+    val near = PinLogic.viewportFor(listOf(37.3948 to 127.1112, 37.3953 to 127.1115), 1080.0, 1800.0, worldPx)
+    expectTrue("가까우면 확대 (${near?.zoom})", near != null && near.zoom > 15f)
+    expectTrue("최대 배율은 17", near != null && near.zoom <= 17f)
+
+    // 모두 같은 자리면 기본 배율
+    val same = PinLogic.viewportFor(listOf(37.3948 to 127.1112, 37.3948 to 127.1112), 1080.0, 1800.0, worldPx)
+    expect("같은 자리면 기본 배율", same?.zoom, 15f)
+
+    // 좌표가 깨진 값·범위 밖이면 걸러 낸다
+    val broken = PinLogic.viewportFor(
+        listOf(37.3948 to 127.1112, Double.NaN to 127.0, 95.0 to 200.0),
+        1080.0, 1800.0, worldPx
+    )
+    expect("깨진 좌표는 걸러 낸다", broken?.zoom, 15f)
+    expect("모두 깨졌으면 null", PinLogic.viewportFor(listOf(Double.NaN to 1.0), 1080.0, 1800.0, worldPx), null)
+
+    // 지도가 아직 자리를 못 잡았을 때(폭 0)는 중심만 정하고 배율은 기본
+    val zero = PinLogic.viewportFor(listOf(37.3948 to 127.1112, 37.4979 to 127.0276), 0.0, 0.0, worldPx)
+    expect("폭이 0이면 기본 배율", zero?.zoom, 15f)
+
+    // 화면이 넓을수록 더 확대해도 다 보인다
+    val narrow = PinLogic.viewportFor(listOf(37.3948 to 127.1112, 37.4979 to 127.0276), 720.0, 1200.0, worldPx)
+    expectTrue("좁은 화면은 배율을 더 낮춘다 (${narrow?.zoom} < ${two?.zoom})",
+        narrow != null && two != null && narrow.zoom < two.zoom)
 }
 
 // -------------------------------------------------------------- 무전 (v1.1.0)

@@ -32,6 +32,9 @@ class HybridMapView(context: Context) : FrameLayout(context) {
 
         private const val TAG = "PinLink"
 
+        /** 지도 타일 한 장의 픽셀 — 함께 보기 배율 계산에도 쓴다 */
+        private const val TILE_PX = 256.0
+
         /**
          * 이번 실행에서 네이버 지도가 한 번 실패하면 다시 만들지 않는다.
          * (앱을 다시 켜면 새로 시도한다 — 실패한 지도를 다시 띄우느라 지도가 깜빡이지 않게)
@@ -62,6 +65,12 @@ class HybridMapView(context: Context) : FrameLayout(context) {
     private var selectedId: String? = null
     private var follow = true
     private var pickMode = false
+
+    /**
+     * 함께 보기 (v1.1.1) — 나와 동료가 **모두 보이는 자리**를 따라간다.
+     * 앱을 켜거나 화면으로 돌아왔을 때 예전 자리에 멈춰 있지 않게 하는 기본 동작이다.
+     */
+    private var followGroup = true
 
     /** 핀 이름표에 붙는 '정지' 문구 — 앱이 번역해 넘긴다 (v1.1.0) */
     private var stoppedText: String = ""
@@ -102,6 +111,7 @@ class HybridMapView(context: Context) : FrameLayout(context) {
                 view.pushMembers(json)
             }
         }
+        if (followGroup) applyGroupView()
         evaluateSource()
     }
 
@@ -122,6 +132,7 @@ class HybridMapView(context: Context) : FrameLayout(context) {
                 view.pushMyLocation(lat, lng, label)
             }
         }
+        if (followGroup) applyGroupView()
         evaluateSource()
     }
 
@@ -174,7 +185,79 @@ class HybridMapView(context: Context) : FrameLayout(context) {
         follow = enabled
         carto.setFollow(enabled)
         naver?.setFollow(enabled)
+        if (enabled && followGroup) applyGroupView()
     }
+
+    // ------------------------------------------------------- 함께 보기 (v1.1.1)
+
+    /**
+     * 나와 동료가 모두 보이는 자리로 지도를 맞추고 따라간다.
+     * 앱을 켜거나 화면으로 돌아올 때, 그리고 처음 지도에 들어올 때 부른다.
+     */
+    fun showEveryone() {
+        followGroup = true
+        follow = true
+        carto.setFollow(true)
+        naver?.setFollow(true)
+        applyGroupView()
+    }
+
+    /** '나만 따라가기' — 현위치 버튼. 함께 보기를 끄고 내 위치로 돌아간다 */
+    fun focusOnMe() {
+        followGroup = false
+        follow = true
+        carto.setGroupView(null)
+        naver?.setFollowView(null)
+        carto.setFollow(true)
+        naver?.setFollow(true)
+    }
+
+    /** 함께 보기 켬/끔 — 끄면 다음 측정부터는 내 위치만 따라간다 */
+    fun setFollowGroup(enabled: Boolean) {
+        followGroup = enabled
+        if (enabled) {
+            applyGroupView()
+        } else {
+            carto.setGroupView(null)
+            naver?.setFollowView(null)
+        }
+    }
+
+    /**
+     * 지금 값(내 위치·동료들·화면 크기)으로 함께 보기 자리를 계산해 두 지도에 넘긴다.
+     * 지도가 아직 자리를 잡지 못했으면(폭·높이 0) 다음 갱신에서 다시 한다.
+     */
+    private fun applyGroupView() {
+        if (!followGroup) return
+        if (width <= 0 || height <= 0) return
+        val points = ArrayList<Pair<Double, Double>>(members.size + 1)
+        val lat = myLat
+        val lng = myLng
+        if (lat != null && lng != null) points.add(lat to lng)
+        for (member in members) {
+            if (member.valid) points.add(member.lat to member.lng)
+        }
+        if (points.isEmpty()) return
+        val density = resources.displayMetrics.density.toDouble()
+        val view = PinLogic.viewportFor(
+            points = points,
+            widthPx = width.toDouble(),
+            heightPx = height.toDouble(),
+            worldPx = TILE_PX * density
+        ) ?: return
+        carto.setGroupView(view)
+        if (follow) naver?.setFollowView(view)
+    }
+
+    /** 화면 검사용 — 따라가기(내 위치) / 함께 보기 상태 */
+    @androidx.annotation.VisibleForTesting
+    internal val followForTest: Boolean get() = follow
+
+    @androidx.annotation.VisibleForTesting
+    internal val groupFollowForTest: Boolean get() = followGroup
+
+    @androidx.annotation.VisibleForTesting
+    internal val cartoForTest: MemberMapView get() = carto
 
     fun animateTo(lat: Double, lng: Double, newZoom: Float? = null) {
         if (source == MapSource.NAVER) {

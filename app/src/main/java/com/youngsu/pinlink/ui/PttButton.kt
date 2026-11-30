@@ -52,6 +52,7 @@ class PttButton(private val host: MainActivity) {
     }
 
     private var pressing = false
+    private var fingerDown = false
     private var startY = 0f
     private var cancelled = false
 
@@ -68,21 +69,21 @@ class PttButton(private val host: MainActivity) {
         button.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    // 누름 상태는 **녹음이 실제로 시작된 뒤에만** 세운다 (v1.1.1).
+                    // 마이크 권한 팝업이 뜨면 시스템이 UP/CANCEL 을 주지 않는 기기가 있어
+                    // '누르는 중'으로 남으면 버튼이 굳은 것처럼 보였다.
+                    fingerDown = true
                     startY = event.y
                     cancelled = false
-                    pressing = true
-                    host.withMic { granted ->
-                        if (!granted) {
+                    pressing = false
+                    if (PinSession.hasMicPermission()) {
+                        beginTalk()
+                    } else {
+                        // 권한만 받아 온다 — 안내 토스트는 창구(MainActivity.micLauncher)가 띄운다
+                        host.withMic { _ ->
                             pressing = false
-                            host.toast(host.getString(R.string.radio_mic_denied))
-                            return@withMic
+                            refresh()
                         }
-                        val started = PinSession.startTalking()
-                        if (!started) {
-                            pressing = false
-                            host.toast(host.getString(R.string.radio_unavailable))
-                        }
-                        refresh()
                     }
                     true
                 }
@@ -96,6 +97,7 @@ class PttButton(private val host: MainActivity) {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    fingerDown = false
                     if (pressing) {
                         pressing = false
                         if (!cancelled) finishTalk() else refresh()
@@ -103,6 +105,7 @@ class PttButton(private val host: MainActivity) {
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    fingerDown = false
                     if (pressing) {
                         pressing = false
                         cancelled = true
@@ -114,6 +117,16 @@ class PttButton(private val host: MainActivity) {
                 else -> false
             }
         }
+    }
+
+    /** 녹음 시작 — 실패하면 조용히 넘기지 않고 토스트로 알린다 (v1.1.1) */
+    private fun beginTalk() {
+        if (!fingerDown) return
+        pressing = PinSession.startTalking()
+        if (!pressing) {
+            host.toast(host.getString(R.string.radio_unavailable))
+        }
+        refresh()
     }
 
     private fun finishTalk() {

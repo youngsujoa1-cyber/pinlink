@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  PinLink lint 설정 (v1.1.0)
+  PinLink lint 설정 (v1.1.1)
 
   · MissingTranslation — 12개 언어 중 pt/fr/de/id/vi/hi/ar 은 **핵심 문구만** 번역했고,
     나머지는 영어 원문이 그대로 보인다(안드로이드의 기본 폴백). 전부 번역하기 전까지는

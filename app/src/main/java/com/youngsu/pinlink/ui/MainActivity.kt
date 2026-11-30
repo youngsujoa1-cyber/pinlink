@@ -244,6 +244,8 @@ class MainActivity : AppCompatActivity() {
         runCatching {
             hideSystemNavBar()
             PinSession.addListener(sessionListener)
+            // v1.1.1 — 돌아오면 예전 자리에 멈춰 있지 않고 최신 위치로 맞춘다
+            mapScreen.onAppResume()
             PinSession.setUiVisible(true)
             // 채팅 탭을 보고 있었다면 다시 '열림'으로 (배경에 있는 동안은 읽지 않음으로 센다)
             if (currentTab == R.id.nav_chat) PinSession.openChat()

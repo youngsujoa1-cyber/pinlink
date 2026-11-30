@@ -68,6 +68,19 @@ object RadioCodec {
         return if (sorted.size <= keep) emptyList() else sorted.takeLast(sorted.size - keep)
     }
 
+    /** 재생 소리 길 — 블루투스 통화(SCO)가 있으면 그쪽, 없으면 스피커(미디어) (v1.1.1) */
+    enum class Route { BLUETOOTH_VOICE, SPEAKER_MEDIA }
+
+    /**
+     * 받은 무전을 어디로 낼 것인가.
+     *
+     * v1.1.0 은 늘 `USAGE_VOICE_COMMUNICATION` + 통화 모드였다 — 블루투스가 없는 폰에서는
+     * 소리가 **수화부(귀에 대는 작은 스피커)** 로 나가 무전이 거의 안 들렸다(실기기: "마이크랑 안 돼").
+     * 이제 블루투스 통화 기기가 있을 때만 통화 쪽을 쓰고, 없으면 스피커(미디어)로 크게 낸다.
+     */
+    fun route(hasBluetoothVoice: Boolean): Route =
+        if (hasBluetoothVoice) Route.BLUETOOTH_VOICE else Route.SPEAKER_MEDIA
+
     /** 지금 받아 온 무전 중 재생할 것 — 내가 보낸 것·이미 들은 것·너무 오래된 것은 뺀다 */
     fun playable(incoming: List<RadioClip>, heardIds: Set<String>, myId: String, now: Long): List<RadioClip> =
         incoming
@@ -108,10 +121,48 @@ object RtdbCodec {
     fun radioClipPath(code: String, id: String): String = "rooms/$code/radio/$id"
 
     /** REST URL — `.json` 을 붙이고 키가 있으면 `?auth=` 로 넘긴다 (공개 규칙이면 키 없이도 통과) */
-    fun url(base: String, path: String, apiKey: String = ""): String {
+    fun url(base: String, path: String, apiKey: String = ""): String =
+        restUrl(base, path, apiKey)
+
+    /**
+     * REST URL + 조건(`orderBy`·`limitToFirst` …).
+     *
+     * v1.1.0 은 조건을 그냥 `&` 로 이어 붙였다 — 키가 없어 `?auth=` 가 없으면 URL 이
+     * `.../messages.json&orderBy=...` 가 되고, RTDB 는 그런 경로를 모른다며 **404 not found** 를 돌려줬다.
+     * 그래서 앱은 채팅·무전 목록을 **한 번도 받아 오지 못했다**(v1.1.1 실기기: "채팅이 안 돼").
+     * 이제 `?` 로 시작하고, 조건이 여럿이면 그 사이만 `&` 로 잇는다.
+     */
+    fun restUrl(base: String, path: String, apiKey: String = "", query: String = ""): String {
         val trimmed = base.trimEnd('/')
-        val suffix = if (apiKey.isBlank()) "" else "?auth=" + apiKey
-        return "$trimmed/$path.json$suffix"
+        val head = "$trimmed/$path.json"
+        val parts = ArrayList<String>(2)
+        if (apiKey.isNotBlank()) parts.add("auth=" + apiKey)
+        if (query.isNotBlank()) parts.add(query.trimStart('?', '&'))
+        return if (parts.isEmpty()) head else head + "?" + parts.joinToString("&")
+    }
+
+    /**
+     * 키 조건 — `orderBy="$key"`.
+     *
+     * 채팅·무전 키는 [PinLogic.chatDocId] 의 '뒤집은 시각'이라 **오름차순 = 최신 순서**다.
+     * 그래서 최근 몇 건은 `limitToLast` 가 아니라 **[limitToFirst]** 로 받아야 한다
+     * (`limitToLast` 는 가장 오래된 것부터 준다 — v1.1.0 의 또 다른 실수).
+     */
+    fun keyQuery(firstCount: Int, max: Int): String {
+        val count = firstCount.coerceIn(1, max)
+        return "orderBy=" + encodeQuery("\"\$key\"") + "&limitToFirst=" + count
+    }
+
+    /** 최근 채팅 [limit] 건 — 최신이 먼저 온다 */
+    fun chatQuery(limit: Int): String = keyQuery(limit, 200)
+
+    /** 최근 무전 [limit] 건 — 최신이 먼저 온다 */
+    fun radioQuery(limit: Int): String = keyQuery(limit, 50)
+
+    private fun encodeQuery(raw: String): String = try {
+        java.net.URLEncoder.encode(raw, "UTF-8")
+    } catch (error: Throwable) {
+        raw
     }
 
     // ------------------------------------------------------------- 방 문서

@@ -1066,8 +1066,8 @@ object PinSession {
                 if (!demo) noteFault("chat-poll", fault, code)
                 return@messages
             }
-            val newest = list?.firstOrNull()?.id
-            if (newest != null && newest != runtime.topChatId) {
+            val newest = PinLogic.newestChatId(list.orEmpty())
+            if (newest.isNotEmpty() && newest != runtime.topChatId) {
                 engine.messages(code, PinLogic.CHAT_PAGE) { fullList, fullFault -> handleChat(code, fullList, fullFault) }
             }
         }
@@ -1083,7 +1083,7 @@ object PinSession {
         val mine = incoming.map { it.copy(mine = it.senderId == prefs.deviceId) }
         val merged = PinLogic.mergeChat(runtime.messages, mine)
         runtime.messages = merged
-        runtime.topChatId = merged.lastOrNull()?.id ?: runtime.topChatId
+        runtime.topChatId = PinLogic.newestChatId(merged).ifEmpty { runtime.topChatId }
         val looking = code == activeCode && (chatOpen || inlineChatOpen)
         if (looking) {
             runtime.lastReadMs = maxOf(runtime.lastReadMs, merged.maxOfOrNull { it.createdAtMs } ?: 0L)
@@ -1145,14 +1145,14 @@ object PinSession {
             mine = true
         )
         runtime.messages = PinLogic.mergeChat(runtime.messages, listOf(message))
-        runtime.topChatId = runtime.messages.lastOrNull()?.id ?: message.id
+        runtime.topChatId = PinLogic.newestChatId(runtime.messages).ifEmpty { message.id }
         runtime.lastReadMs = maxOf(runtime.lastReadMs, now)
         runtime.chatUnread = 0
         notifyChanged()
         engine.sendMessage(code, message) { fault ->
             if (fault != null) {
                 runtime.messages = runtime.messages.filterNot { it.id == message.id }
-                runtime.topChatId = runtime.messages.lastOrNull()?.id.orEmpty()
+                runtime.topChatId = PinLogic.newestChatId(runtime.messages)
                 if (!demo) noteFault("chat-send", fault, code)
                 notifyChanged()
             }
@@ -1316,7 +1316,7 @@ object PinSession {
         val code = activeCode
         val runtime = runtimes[code] ?: return
         runtime.messages = PinLogic.mergeChat(emptyList(), items.map { it.copy(mine = it.senderId == prefs.deviceId) })
-        runtime.topChatId = runtime.messages.lastOrNull()?.id.orEmpty()
+        runtime.topChatId = PinLogic.newestChatId(runtime.messages)
         runtime.chatUnread = 0
         notifyChanged()
     }
@@ -1366,9 +1366,37 @@ object PinSession {
         uiVisible = visible
         applyLocation()
         if (uiVisible != wasVisible) kickClock()
-        if (visible && PinLogic.fixRetryDue(lastFixAt, 0L, System.currentTimeMillis())) {
+        if (visible && !wasVisible) refreshOnReturn()
+    }
+
+    /**
+     * 앱을 켜거나 화면으로 돌아왔을 때 — 예전 자리에 멈춰 있지 않게 최신 값으로 한 번 맞춘다 (v1.1.1).
+     *
+     *  · 내 최신 측정을 바로 한 번 요청하고(기기 위치가 잠깐 멈춰 있던 경우 되살린다),
+     *  · 공유 중인 방마다 지금 좌표를 곧바로 올리고(상대 화면도 최신),
+     *  · 동료 위치·방 문서·채팅·무전을 바로 한 번 받아 온다.
+     * 지도 중심은 화면([com.youngsu.pinlink.ui.MapScreen])이 '함께 보기'로 새 좌표에 맞춘다.
+     */
+    fun refreshOnReturn() {
+        if (ledger.isEmpty()) {
             requestSingleFix("ui-resume")
+            return
         }
+        requestSingleFix("ui-resume")
+        val now = System.currentTimeMillis()
+        for (code in RoomLedger.sharingCodes(ledger, now)) {
+            runtimes[code]?.lastUploadAt = 0L
+            uploadMine(code, force = true)
+        }
+        for (code in ledger.map { it.code }) {
+            refreshMembers(code)
+            refreshRoom(code)
+        }
+        if (activeCode.isNotEmpty()) {
+            refreshChat(full = true, code = activeCode)
+            refreshRadio()
+        }
+        notifyChanged()
     }
 
     private fun applyLocation() {
@@ -1653,8 +1681,8 @@ object PinSession {
         main.removeCallbacks(fixWatchdog)
     }
 
-    fun refreshNow() {
-        requestSingleFix("manual")
+    fun refreshNow(reason: String = "manual") {
+        requestSingleFix(reason)
         val now = System.currentTimeMillis()
         for (code in RoomLedger.sharingCodes(ledger, now)) {
             runtimes[code]?.lastUploadAt = 0L

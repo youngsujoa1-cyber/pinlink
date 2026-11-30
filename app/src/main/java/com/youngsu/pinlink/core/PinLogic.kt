@@ -6,9 +6,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sinh
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -179,6 +183,85 @@ object PinLogic {
         val dLambda = Math.toRadians(lng2 - lng1)
         val a = sin(dPhi / 2) * sin(dPhi / 2) + cos(phi1) * cos(phi2) * sin(dLambda / 2) * sin(dLambda / 2)
         return 2 * EARTH_RADIUS_M * atan2(sqrt(a), sqrt(1 - a))
+    }
+
+    /**
+     * 목록에서 **가장 최근** 메시지의 ID — 서버가 어떤 순서로 주든 같은 답이 나온다 (v1.1.1).
+     *
+     * v1.1.0 은 `messages(code, 1)` 의 첫 항목을 '가장 새 글'로 가정했는데, 그 쿼리가
+     * `limitToLast`(가장 오래된 1건)로 나가고 있어서 늘 옛 글을 새 글과 비교했다.
+     * 이제는 정렬 규칙(시각 → ID)을 한 곳에 두고 여기서 답을 낸다.
+     */
+    fun newestChatId(messages: List<ChatMessage>): String =
+        messages.filter { it.valid }
+            .maxWithOrNull(compareBy({ it.createdAtMs }, { it.id }))
+            ?.id
+            .orEmpty()
+
+    // ------------------------------------------------------- 함께 보기 (v1.1.1)
+
+    /** 지도에 맞출 자리 — 중심 위·경도와 배율 */
+    data class Viewport(val lat: Double, val lng: Double, val zoom: Float)
+
+    /**
+     * 여러 지점(나 + 동료들)이 한 화면에 들어오는 중심·배율.
+     *
+     * 앱을 켜거나 화면으로 돌아왔을 때 예전 자리에 멈춰 있지 않고
+     * **나와 상대방이 모두 보이는 자리**로 지도를 옮기는 데 쓴다 (v1.1.1).
+     *
+     *  · 좌표는 웹 메르카토르(타일 256px) 기준 — 지도가 쓰는 좌표계와 같다.
+     *  · [worldPx] 는 배율 0 에서 세계 한 바퀴가 몇 픽셀인가 (= 256 × 화면 밀도).
+     *  · [margin] 은 가장자리에 남기는 여백 비율(0.72 → 화면의 72% 안에 담는다).
+     *  · 점이 하나뿐이면(또는 모두 같은 자리) [defaultZoom] 으로 그 자리를 본다.
+     */
+    fun viewportFor(
+        points: List<Pair<Double, Double>>,
+        widthPx: Double,
+        heightPx: Double,
+        worldPx: Double,
+        margin: Double = 0.72,
+        defaultZoom: Float = 15f,
+        minZoom: Float = 3f,
+        maxZoom: Float = 17f
+    ): Viewport? {
+        val valid = points.filter {
+            it.first.isFinite() && it.second.isFinite() &&
+                abs(it.first) <= 85.0 && abs(it.second) <= 180.0
+        }
+        if (valid.isEmpty()) return null
+        val latMin = valid.minOf { it.first }
+        val latMax = valid.maxOf { it.first }
+        val lngMin = valid.minOf { it.second }
+        val lngMax = valid.maxOf { it.second }
+        val centerLat = mercatorLat((mercatorY(latMin) + mercatorY(latMax)) / 2)
+        val centerLng = (lngMin + lngMax) / 2
+        if (valid.size == 1 || (latMax - latMin < 1e-7 && lngMax - lngMin < 1e-7)) {
+            return Viewport(centerLat, centerLng, defaultZoom)
+        }
+        if (widthPx <= 0.0 || heightPx <= 0.0 || worldPx <= 0.0) {
+            return Viewport(centerLat, centerLng, defaultZoom)
+        }
+        val spanX = (lngMax - lngMin) / 360.0
+        val spanY = abs(mercatorY(latMax) - mercatorY(latMin))
+        val fitW = if (spanX > 0.0) widthPx * margin / (spanX * worldPx) else Double.MAX_VALUE
+        val fitH = if (spanY > 0.0) heightPx * margin / (spanY * worldPx) else Double.MAX_VALUE
+        val fit = minOf(fitW, fitH)
+        val zoom = if (fit <= 0.0 || !fit.isFinite()) defaultZoom
+        else (Math.log(fit) / Math.log(2.0)).toFloat().coerceIn(minZoom, maxZoom)
+        return Viewport(centerLat, centerLng, zoom)
+    }
+
+    /** 위도를 웹 메르카토르 세로 좌표(0 = 북쪽 끝, 1 = 남쪽 끝)로 */
+    private fun mercatorY(lat: Double): Double {
+        val clamped = lat.coerceIn(-85.05112878, 85.05112878)
+        val rad = Math.toRadians(clamped)
+        return 0.5 - Math.log((1 + sin(rad)) / (1 - sin(rad))) / (4 * PI)
+    }
+
+    /** 웹 메르카토르 세로 좌표 → 위도 */
+    private fun mercatorLat(y: Double): Double {
+        val clamped = y.coerceIn(0.0, 1.0)
+        return Math.toDegrees(atan(sinh(PI * (1 - 2 * clamped))))
     }
 
     /** 820 m / 1.2 km */

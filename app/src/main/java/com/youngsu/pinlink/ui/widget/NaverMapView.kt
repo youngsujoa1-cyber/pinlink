@@ -16,6 +16,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import com.youngsu.pinlink.BuildConfig
 import com.youngsu.pinlink.core.MeetingPoint
+import com.youngsu.pinlink.core.PinLogic
 import com.youngsu.pinlink.map.MapStyle
 
 /** 자바스크립트로 넘길 숫자 — 지수 표기 없이, 무한대는 0 으로 */
@@ -180,6 +181,16 @@ class NaverMapView(context: Context) : FrameLayout(context) {
     fun setPickMode(on: Boolean) = run("PinLink.setPick($on)")
 
     fun setFollow(on: Boolean) = run("PinLink.setFollow($on)")
+
+    /**
+     * 함께 보기 자리 (v1.1.1) — 내 위치·동료가 모두 보이는 중심·배율.
+     * null 이면 해제되어 다시 내 위치를 따라간다.
+     */
+    fun setFollowView(view: PinLogic.Viewport?) =
+        run(
+            if (view == null) "PinLink.setFollowView(null,null,null)"
+            else "PinLink.setFollowView(${jsNumber(view.lat)},${jsNumber(view.lng)},${jsNumber(view.zoom.toDouble())})"
+        )
 
     fun moveTo(lat: Double, lng: Double, zoom: Float?) =
         run("PinLink.moveTo(${jsNumber(lat)},${jsNumber(lng)},${zoom?.let { jsNumber(it.toDouble()) } ?: "null"})")

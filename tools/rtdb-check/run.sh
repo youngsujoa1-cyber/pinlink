@@ -5,7 +5,7 @@
 #   1) 데이터베이스가 열려 있고 공개 규칙으로 읽기/쓰기가 되는가 (앱은 키 없이 REST 로 붙는다)
 #   2) 방 문서 만들기·읽기·약속 장소 PATCH(지우기는 null)
 #   3) 멤버 9키(coords·속도·체류·at) 저장·읽기
-#   4) 채팅 저장·조회(orderBy="$key"&limitToLast)
+#   4) 채팅 저장·조회(orderBy="$key"&limitToFirst) — 최신 글이 먼저 오는지
 #   5) 무전 음성(base64) 저장·조회·삭제
 #   6) 나가기(멤버 삭제)·방 정리
 #
@@ -95,8 +95,38 @@ cat > "$TMP/chat.json" <<JSON
 {"senderId":"$DEVICE","senderName":"검사","senderColor":"#E5C158","text":"왕복 검사","createdAtMs":$now}
 JSON
 expect_code "채팅 보내기" 200 "$(req PUT "$BASE/rooms/$CODE/messages/b$(printf '%019d' $((9223372036854775807 - now)))-CHK001.json" "$TMP/chat.json")"
-expect_code "채팅 조회(orderBy key)" 200 "$(req GET "$BASE/rooms/$CODE/messages.json?orderBy=%22%24key%22&limitToLast=40")"
+expect_code "채팅 조회(orderBy key)" 200 "$(req GET "$BASE/rooms/$CODE/messages.json?orderBy=%22%24key%22&limitToFirst=40")"
 expect_body "채팅 본문" '"text":"왕복 검사"'
+
+# v1.1.1 — 앱은 최근 글을 **[limitToFirst]** 로 받는다. 키가 '뒤집은 시각'이라 키 오름차순 =
+# 최신 순서이기 때문이다. 실제 서버가 그 쿼리를 받아 주는지, 최신 글이 먼저 오는지,
+# 그리고 v1.1.0 의 옛 주소(조건을 `&` 로 이어 붙임)가 404 였는지(=채팅이 안 되던 원인)를 본다.
+for n in 1 2 3; do
+  t=$(( now - (4 - n) * 1000 ))
+  cat > "$TMP/chat$n.json" <<JSON
+{"senderId":"$DEVICE","senderName":"검사","senderColor":"#E5C158","text":"글$n","createdAtMs":$t}
+JSON
+  req PUT "$BASE/rooms/$CODE/messages/b$(printf '%019d' $((9223372036854775807 - t)))-CHK00$n.json" "$TMP/chat$n.json" > /dev/null
+done
+expect_code "최근 글 조회(limitToFirst) — 앱이 쓰는 쿼리" 200 \
+  "$(req GET "$BASE/rooms/$CODE/messages.json?orderBy=%22%24key%22&limitToFirst=2")"
+if python3 - "$TMP/body.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+keys = list(d.keys())
+texts = [d[k].get("text") for k in keys]
+# 키 오름차순 그대로이고, 가장 최근 글(왕복 검사) → 그다음(글3) 순서여야 한다
+sys.exit(0 if keys == sorted(keys) and texts == ["왕복 검사", "글3"] else 1)
+PY
+then ok "limitToFirst 는 최신 글부터 준다 (왕복 검사 → 글3)"; else no "limitToFirst 순서가 최신부터가 아니다"; sed 's/^/        /' "$TMP/body.json" | head -3; fi
+expect_code "옛 방식(조건을 &로 이음)은 404 — v1.1.0 채팅이 안 되던 원인" 404 \
+  "$(req GET "$BASE/rooms/$CODE/messages.json&orderBy=%22%24key%22&limitToFirst=2")"
+req GET "$BASE/rooms/$CODE/messages.json?orderBy=%22%24key%22&limitToLast=2" > /dev/null
+if grep -q '"text":"글1"' "$TMP/body.json" && grep -q '"text":"글2"' "$TMP/body.json"; then
+  ok "limitToLast 는 가장 오래된 글부터 (v1.1.0 이 '최근 1건'으로 옛 글을 본 이유)"
+else
+  no "limitToLast 가 옛 글부터 주지 않는다"; sed 's/^/        /' "$TMP/body.json" | head -3
+fi
 
 # ─────────────────────────────────────────── 5) 무전
 # 3바이트짜리 가짜 음성(base64) — 실제 앱은 AAC 20~30KB 를 보낸다
@@ -104,7 +134,7 @@ cat > "$TMP/radio.json" <<JSON
 {"from":"$DEVICE","name":"검사","color":"#E5C158","sentAt":$now,"durMs":2400,"audio":"QUJD"}
 JSON
 expect_code "무전 올리기" 200 "$(req PUT "$BASE/rooms/$CODE/radio/b$(printf '%019d' $((9223372036854775807 - now)))-RAD001.json" "$TMP/radio.json")"
-expect_code "무전 목록 읽기" 200 "$(req GET "$BASE/rooms/$CODE/radio.json?orderBy=%22%24key%22&limitToLast=12")"
+expect_code "무전 목록 읽기" 200 "$(req GET "$BASE/rooms/$CODE/radio.json?orderBy=%22%24key%22&limitToFirst=12")"
 expect_body "무전 음성" '"audio":"QUJD"'
 expect_body "무전 길이" '"durMs":2400'
 

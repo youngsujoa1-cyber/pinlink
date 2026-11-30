@@ -713,11 +713,32 @@ object Sync {
 
     val isDemo: Boolean get() = engine.demo || BuildConfig.FIREBASE_API_KEY.isBlank()
 
+    /**
+     * 화면 검사에서 가짜 통로를 끼워 넣을 때만 쓴다 (서버 없이 폴링·화면 갱신을 확인한다).
+     * v1.1.1 — 채팅 폴링이 실제로 새 글을 가져오는지 검사하려고 열어 두었다.
+     */
+    @androidx.annotation.VisibleForTesting
+    fun useEngineForTest(fake: SyncEngine, rtdb: Boolean = false) {
+        engineRef = fake
+        forceRtdbForTest = rtdb
+    }
+
+    /** 검사에서 가짜 통로를 걷고 다시 실제 통로를 만들게 한다 */
+    @androidx.annotation.VisibleForTesting
+    fun resetEngineForTest() {
+        engineRef = null
+        forceRtdbForTest = false
+    }
+
+    /** 검사용 — 가짜 통로를 쓸 때도 '실시간 서버'처럼 보이게 (무전 단추가 켜지는 조건) */
+    @androidx.annotation.VisibleForTesting
+    private var forceRtdbForTest = false
+
     val demoEngine: DemoEngine? get() = engine as? DemoEngine
 
     /** 서버에 붙어 있는가 (데모면 false) */
     val isLive: Boolean get() = !isDemo
 
     /** 지금 Realtime Database 로 돌고 있는가 (설정의 동기화 진단에 보여 준다) */
-    val isRtdb: Boolean get() = engine is RtdbEngine
+    val isRtdb: Boolean get() = engine is RtdbEngine || forceRtdbForTest
 }

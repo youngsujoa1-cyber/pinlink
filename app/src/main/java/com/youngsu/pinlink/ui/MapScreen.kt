@@ -79,6 +79,12 @@ class MapScreen(private val host: MainActivity) {
     private var signature = ""
     private var pickMode = false
 
+    /**
+     * 앱을 켜거나 화면으로 돌아오면 지도를 최신 위치에 맞춘다 (v1.1.1).
+     * 측정이 아직 없으면 첫 측정이 올 때까지 기다렸다가 맞춘다.
+     */
+    private var wantRecenter = true
+
     init {
         // ---------------------------------------------------------- 방이 없을 때
         view.addView(lobby, FrameLayout.LayoutParams(
@@ -310,8 +316,9 @@ class MapScreen(private val host: MainActivity) {
         val recenter = circleButton(R.drawable.ic_my_location, act.getString(R.string.map_recenter)) {
             // v1.0.10 — '현위치' 버튼은 지도만 따라가는 데서 그치지 않고 **위치를 실제로 다시 받아 온다**
             // (새 측정 → 서버 업로드 → 남은 사람 위치 새로 받기). GPS 가 멈춰도 여기서 되살아난다.
+            // v1.1.1 — 함께 보기를 끄고 '나만' 따라간다(버튼을 누른 뜻이 내 위치로 오는 것이라서)
             PinSession.refreshNow()
-            map.setFollow(true)
+            map.focusOnMe()
             map.animateTo(
                 PinSession.myFix?.lat ?: HybridMapView.DEFAULT_LAT,
                 PinSession.myFix?.lng ?: HybridMapView.DEFAULT_LNG,
@@ -462,6 +469,24 @@ class MapScreen(private val host: MainActivity) {
             val id = chip.tag as? String
             chip.alpha = if (selectedId == null || selectedId == id) 1f else 0.55f
         }
+
+        applyRecenterIfNeeded()
+    }
+
+    /**
+     * 앱으로 돌아왔을 때 — 예전 자리에 멈춰 있지 않고 **나와 상대방이 모두 보이는 자리**로 맞춘다 (v1.1.1).
+     * 지도는 최신 측정·새 동료 위치가 들어올 때마다 스스로 그 자리를 따라간다(손으로 옮기기 전까지).
+     */
+    fun onAppResume() {
+        wantRecenter = true
+    }
+
+    private fun applyRecenterIfNeeded() {
+        if (!wantRecenter) return
+        if (pickMode) return
+        if (PinSession.myFix == null) return          // 첫 측정이 아직 없으면 다음 갱신 때
+        wantRecenter = false
+        map.showEveryone()
     }
 
     private fun metaLine(member: Member, myLat: Double?, myLng: Double?, now: Long): String {

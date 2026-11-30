@@ -16,7 +16,6 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
-import java.net.URLEncoder
 import java.net.UnknownHostException
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.Executors
@@ -64,10 +63,8 @@ class RtdbEngine(
      */
     @Volatile private var unavailable = false
 
-    private fun url(path: String, query: String = ""): String {
-        val base = RtdbCodec.url(baseUrl, path, apiKey)
-        return if (query.isEmpty()) base else base + "&" + query
-    }
+    private fun url(path: String, query: String = ""): String =
+        RtdbCodec.restUrl(baseUrl, path, apiKey, query)
 
     // ------------------------------------------------------------- 방 문서
 
@@ -213,9 +210,8 @@ class RtdbEngine(
     }
 
     override fun messages(code: String, limit: Int, onDone: (List<ChatMessage>?, SyncFault?) -> Unit) {
-        // 키가 '뒤집은 시각'이라 키 오름차순 = 최신 순서 — 최근 limit 건만 받는다
-        val query = "orderBy=" + URLEncoder.encode("\"\$key\"", "UTF-8") + "&limitToLast=" + limit.coerceIn(1, 200)
-        read("GET chat", url(RtdbCodec.messagesPath(code), query)) { reply ->
+        // 키가 '뒤집은 시각'이라 키 오름차순 = 최신 순서 — **앞에서부터(limitToFirst)** 최근 limit 건을 받는다
+        read("GET chat", url(RtdbCodec.messagesPath(code), RtdbCodec.chatQuery(limit))) { reply ->
             if (reply == null) {
                 onDone(null, SyncFault.offline("no response"))
                 return@read
@@ -239,7 +235,8 @@ class RtdbEngine(
                     out.add(message)
                 }
             }
-            onDone(out, null)
+            // 서버가 어떤 순서로 주든 '최신이 먼저'로 맞춰 넘긴다 ([SyncEngine.messages] 약속)
+            onDone(newestFirst(out), null)
         }
     }
 
@@ -252,7 +249,7 @@ class RtdbEngine(
     }
 
     override fun radioClips(code: String, limit: Int, onDone: (List<RadioClip>?, SyncFault?) -> Unit) {
-        val query = "orderBy=" + URLEncoder.encode("\"\$key\"", "UTF-8") + "&limitToLast=" + limit.coerceIn(1, 50)
+        val query = RtdbCodec.radioQuery(limit)
         read("GET radio", url(RtdbCodec.radioPath(code), query)) { reply ->
             if (reply == null) {
                 onDone(null, SyncFault.offline("no response"))
@@ -497,6 +494,10 @@ class RtdbEngine(
             audioBase64 = audio
         )
     }
+
+    /** 채팅 목록을 '최신이 먼저'로 — [PinLogic.newestChatId] 와 같은 순서 규칙 */
+    private fun newestFirst(list: List<ChatMessage>): List<ChatMessage> =
+        list.sortedWith(compareByDescending<ChatMessage> { it.createdAtMs }.thenByDescending { it.id })
 
     companion object {
         private const val CONNECT_TIMEOUT_MS = 6_000

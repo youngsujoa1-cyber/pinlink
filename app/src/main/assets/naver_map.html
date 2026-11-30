@@ -120,6 +120,9 @@
   var pick = false;
   var dark = false;
 
+  /* 함께 보기 (v1.1.1) — 내 위치·동료가 모두 보이는 중심·배율. 앱이 계산해 보낸다. */
+  var followView = null;
+
   var pending = [];
   var memberMarkers = {};
   var myMarker = null;
@@ -327,7 +330,10 @@
         else myMarker.setIcon({ content: html, size: new naver.maps.Size(1, 1), anchor: new naver.maps.Point(0, 0) });
       }
     }
-    if (follow) centerOn(lat, lng, null);
+    if (follow) {
+      /* 함께 보기 중에는 이 중심(나 + 동료)을 따른다 — 매번 내 점으로 당기지 않는다. */
+      if (!followView) centerOn(lat, lng, null);
+    }
   }
 
   function applyMeeting(lat, lng, name) {
@@ -489,7 +495,18 @@
     },
     setFollow: function (on) {
       follow = !!on;
-      if (follow && lastMy) centerOn(lastMy.lat, lastMy.lng, null);
+      if (!follow) return;
+      /* 함께 보기 중이면 그 자리로, 아니면 내 위치로 돌아간다 */
+      if (followView) centerOn(followView.lat, followView.lng, followView.zoom);
+      else if (lastMy) centerOn(lastMy.lat, lastMy.lng, null);
+    },
+    setFollowView: function (lat, lng, zoom) {
+      if (lat == null || lng == null) { followView = null; return; }
+      var z = Math.round(zoom);
+      var changed = !followView || Math.abs(followView.lat - lat) > 1e-6 ||
+        Math.abs(followView.lng - lng) > 1e-6 || followView.zoom !== z;
+      followView = { lat: lat, lng: lng, zoom: z };
+      if (follow && changed) centerOn(lat, lng, z);
     },
     moveTo: function (lat, lng, zoom) {
       run(function () { centerOn(lat, lng, (zoom == null ? null : zoom)); });

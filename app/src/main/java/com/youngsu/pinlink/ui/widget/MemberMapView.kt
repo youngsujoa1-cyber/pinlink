@@ -103,6 +103,12 @@ class MemberMapView @JvmOverloads constructor(
     private var hasCenteredOnce = false
 
     /**
+     * 함께 보기 중심 (v1.1.1) — 앱이 '나 + 동료가 모두 보이는 자리'를 계산해 넘긴다.
+     * 있을 때는 내 위치 대신 이 자리를 따라간다(손으로 옮기기 전까지).
+     */
+    private var groupView: PinLogic.Viewport? = null
+
+    /**
      * 핀 아래 이름표에 붙는 '정지' 문구 (v1.1.0) — 앱이 번역한 글자를 화면이 넘겨 준다.
      * 서 있는 사람은 속도 대신 이 글자가 붙는다.
      */
@@ -257,15 +263,34 @@ class MemberMapView @JvmOverloads constructor(
         myLng = lng
         if (label.isNotEmpty()) myLabel = label
         if (followMe && lat != null && lng != null) {
-            if (!hasCenteredOnce) {
-                hasCenteredOnce = true
-                setCenter(lat, lng, DEFAULT_ZOOM, notify = false)
-            } else {
-                setCenter(lat, lng, null, notify = false)
+            val group = groupView
+            when {
+                group != null -> setCenter(group.lat, group.lng, group.zoom, notify = false)
+                !hasCenteredOnce -> {
+                    hasCenteredOnce = true
+                    setCenter(lat, lng, DEFAULT_ZOOM, notify = false)
+                }
+                else -> setCenter(lat, lng, null, notify = false)
             }
         }
         invalidate()
     }
+
+    /**
+     * 함께 보기 중심·배율 (v1.1.1) — null 이면 '나만 따라가기'로 돌아간다.
+     * 따라가는 중이면 곧바로 그 자리로 옮기고, 손으로 옮겨 둔 상태(따라가기 꺼짐)면 값만 기억한다.
+     */
+    fun setGroupView(view: PinLogic.Viewport?) {
+        groupView = view
+        if (view == null || !followMe) {
+            invalidate()
+            return
+        }
+        setCenter(view.lat, view.lng, view.zoom, notify = false)
+    }
+
+    /** 화면 검사용 — 지금 함께 보기 중심 */
+    internal fun groupViewForTest(): PinLogic.Viewport? = groupView
 
     fun selectMember(id: String?) {
         selectedId = id

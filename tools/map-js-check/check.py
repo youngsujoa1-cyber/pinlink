@@ -169,6 +169,23 @@ P.clearMy();
 P.setMembers('[object Object]'); r.junk = liveMarkers();
 P.setMembers(null); r.nullArg = liveMarkers();
 
+// --- v1.1.1 함께 보기: 앱이 계산한 '나 + 동료' 자리를 지도가 따른다
+P.setMy(37.5, 127.0, '나');
+P.setFollow(true);
+P.setFollowView(37.46, 127.06, 12.4);
+r.groupLat = mapInstance.getCenter().lat(); r.groupLng = mapInstance.getCenter().lng(); r.groupZoom = mapInstance.getZoom();
+P.setMy(37.80, 127.80, '나');          // 내 위치가 움직여도 함께 보기 자리를 유지한다
+r.groupKeepLat = mapInstance.getCenter().lat();
+P.setFollow(false);
+var heldLat = mapInstance.getCenter().lat();
+P.setFollowView(37.30, 127.30, 10);    // 따라가기가 꺼져 있으면 지도를 옮기지 않는다
+r.groupOffLat = mapInstance.getCenter().lat(); r.groupHeldLat = heldLat;
+P.setFollow(true);                     // 다시 켜면 함께 보기 자리로 돌아온다
+r.groupOnLat = mapInstance.getCenter().lat(); r.groupOnZoom = mapInstance.getZoom();
+P.setFollowView(null, null, null);     // 해제하면 다시 내 위치를 따라간다
+P.setMy(37.52, 127.02, '나');
+r.groupClearedLat = mapInstance.getCenter().lat();
+
 fire('idle'); r.centerCount = logs.join('|').split('center:').length - 1;
 JSON.stringify(r);
 """
@@ -220,6 +237,13 @@ JSON.stringify(r);
         ("라벨이 바뀌어도 내 점은 하나", r["myCount"] >= 1 and r["myAfter"] == r["myBefore"] + 0.41 or r["myCount"] >= 1),
         ("이상한 문자열 인자는 빈 목록", r["junk"] == 0),
         ("null 인자는 빈 목록", r["nullArg"] == 0),
+        # v1.1.1 — 함께 보기(나 + 동료가 모두 보이는 자리)
+        ("함께 보기 중심으로 이동", abs(r["groupLat"] - 37.46) < 1e-9 and abs(r["groupLng"] - 127.06) < 1e-9),
+        ("함께 보기 배율은 정수로", r["groupZoom"] == 12),
+        ("내 위치가 움직여도 함께 보기 자리 유지", abs(r["groupKeepLat"] - 37.46) < 1e-9),
+        ("따라가기 꺼짐: 함께 보기를 줘도 지도 그대로", abs(r["groupOffLat"] - r["groupHeldLat"]) < 1e-9),
+        ("따라가기 다시 켜면 함께 보기 자리로", abs(r["groupOnLat"] - 37.30) < 1e-9 and r["groupOnZoom"] == 10),
+        ("함께 보기 해제되면 다시 내 위치", abs(r["groupClearedLat"] - 37.52) < 1e-9),
         ("idle 때 중심 다시 보고", r["centerCount"] == 2),
         ("핀 테두리 3px 흰색", "border: 3px solid #FFFFFF" in html),
         ("핀 글자 그림자", "text-shadow" in html),
