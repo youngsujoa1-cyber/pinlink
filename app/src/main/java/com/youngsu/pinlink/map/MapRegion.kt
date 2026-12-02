@@ -47,7 +47,7 @@ object MapRegion {
      * 지금 보여 줄 지도를 고른다.
      *
      * @param current 지금 그려지고 있는 지도
-     * @param usable 네이버 지도를 쓸 수 있는가 (키가 있고, 이번 실행에서 실패한 적이 없는가)
+     * @param usable 네이버 지도를 쓸 수 있는가 (키가 있고, 실패 뒤 쿨다운이 지났는가)
      * @param lat 지도 중심(또는 내 위치) 위도
      * @param lng 지도 중심(또는 내 위치) 경도
      */

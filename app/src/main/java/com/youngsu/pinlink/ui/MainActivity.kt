@@ -518,7 +518,11 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * 실제 종료 — 위치 공유 중지(서버에 '숨김' 전송) → 서비스·알림·위치·무전 정지 →
-     * 액티비티와 최근 앱 목록에서까지 내린다([finishAffinity] + [finishAndRemoveTask]).
+     * 액티비티와 최근 앱 목록에서 내리고, 마지막으로 **앱 프로세스까지 끝낸다** (v1.1.2).
+     *
+     * [finishAffinity]/[finishAndRemoveTask] 는 화면(태스크)만 닫을 뿐 프로세스는 메모리에 남는다.
+     * 그래서 태스크를 닫은 뒤 잠깐(150ms) 기다렸다가 내 프로세스를 직접 끝낸다 —
+     * 알림·서비스·위치가 하나도 남지 않고, 다시 켜면 처음부터 새로 시작한다.
      */
     private fun quitNow() {
         if (quitting) return
@@ -528,6 +532,13 @@ class MainActivity : AppCompatActivity() {
         PinSession.quitEverything {
             runCatching { finishAffinity() }
             runCatching { finishAndRemoveTask() }
+            // 화면이 내려간 뒤 프로세스를 끝낸다 — 바로 죽이면 태스크 종료가 중간에 끊긴다
+            main.postDelayed(
+                {
+                    runCatching { android.os.Process.killProcess(android.os.Process.myPid()) }
+                },
+                PROCESS_EXIT_DELAY_MS
+            )
         }
     }
 
@@ -837,5 +848,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_TAB = "tab"
+
+        /** '종료' — 태스크를 닫은 뒤 프로세스를 끊기까지 기다리는 시간 (v1.1.2) */
+        private const val PROCESS_EXIT_DELAY_MS = 150L
     }
 }

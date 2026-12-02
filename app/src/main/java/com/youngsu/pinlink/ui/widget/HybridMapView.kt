@@ -36,10 +36,18 @@ class HybridMapView(context: Context) : FrameLayout(context) {
         private const val TILE_PX = 256.0
 
         /**
-         * 이번 실행에서 네이버 지도가 한 번 실패하면 다시 만들지 않는다.
-         * (앱을 다시 켜면 새로 시도한다 — 실패한 지도를 다시 띄우느라 지도가 깜빡이지 않게)
+         * 네이버 지도가 실패하면 이만큼 쉬었다가 다시 시도한다 (v1.1.2).
+         * 예전에는 한 번 실패하면 앱을 끌 때까지 CARTO 로 고정됐다 — 운행 중 통신이 잠깐 느려
+         * 한 번 넘어가면 국내인데도 영문 지도가 계속 떠 있었다. 이제 30초 뒤 국내 위치에서
+         * [evaluateSource] 가 불리면 네이버 지도를 새로 띄워 본다.
          */
-        private var naverBroken = false
+        private const val NAVER_RETRY_COOLDOWN_MS = 30_000L
+
+        /**
+         * 네이버 지도를 다시 시도할 수 있는 시각(ms). 0 이면 바로 쓸 수 있다.
+         * 실패할 때마다 지금 + [NAVER_RETRY_COOLDOWN_MS] 로 미뤄 둔다.
+         */
+        private var naverRetryAfterMs: Long = 0L
     }
 
     private val carto = MemberMapView(context)
@@ -289,7 +297,7 @@ class HybridMapView(context: Context) : FrameLayout(context) {
     // ------------------------------------------------------------ 지도 고르기
 
     private fun naverUsable(): Boolean =
-        BuildConfig.NAVER_MAP_CLIENT_ID.isNotBlank() && !naverBroken
+        BuildConfig.NAVER_MAP_CLIENT_ID.isNotBlank() && System.currentTimeMillis() >= naverRetryAfterMs
 
     private fun evaluateSource(lat: Double? = centerLat, lng: Double? = centerLng) {
         applySource(MapRegion.decide(source, naverUsable(), lat, lng))
@@ -336,7 +344,7 @@ class HybridMapView(context: Context) : FrameLayout(context) {
         if (!naverUsable()) return null
         val view = runCatching { NaverMapView(context) }.getOrNull()
         if (view == null) {
-            naverBroken = true
+            markNaverFailed()
             return null
         }
         view.onFailure = { reason -> handleNaverFailure(reason) }
@@ -383,7 +391,7 @@ class HybridMapView(context: Context) : FrameLayout(context) {
 
     private fun handleNaverFailure(reason: String) {
         Log.w(TAG, "네이버 지도를 띄우지 못했습니다($reason) — CARTO 지도로 넘어갑니다")
-        naverBroken = true
+        markNaverFailed()
         val view = naver
         naver = null
         if (view != null) {
@@ -401,6 +409,14 @@ class HybridMapView(context: Context) : FrameLayout(context) {
             source = MapSource.CARTO
             onSourceChanged?.invoke(MapSource.CARTO)
         }
+    }
+
+    /**
+     * 네이버 지도 실패 — 잠시(30초) 쉬었다가 다시 시도할 수 있게 미뤄 둔다 (v1.1.2).
+     * 실패한 WebView 는 바로 정리해 메모리를 돌려준다.
+     */
+    private fun markNaverFailed() {
+        naverRetryAfterMs = System.currentTimeMillis() + NAVER_RETRY_COOLDOWN_MS
     }
 
     // ------------------------------------------------------------------ JSON

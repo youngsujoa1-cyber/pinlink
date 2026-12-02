@@ -449,7 +449,8 @@
     bindLongPress();
 
     // 인증 실패·타일 차단 등으로 지도가 그려지지 않으면 앱이 CARTO 로 넘어갈 수 있게 알린다
-    setTimeout(function () { if (!ready) fail('idle-timeout'); }, 7000);
+    // v1.1.2 — 7초는 통신이 조금만 느려도 넘어갔다. 앱(NaverMapView)의 14초보다 짧게 12초로 둔다.
+    setTimeout(function () { if (!ready) fail('idle-timeout'); }, 12000);
   }
 
   // 브리지에서 부르는 API — 멤버 목록은 **배열 그대로** 올 수도, JSON 문자열로 올 수도 있다.

@@ -42,8 +42,8 @@ class NaverMapView(context: Context) : FrameLayout(context) {
         private const val ASSET = "naver_map.html"
         private const val KEY_PLACEHOLDER = "__NCP_KEY_ID__"
 
-        /** 이 시간 안에 지도가 그려지지 않으면 실패로 본다(그때 CARTO 로 넘어간다) */
-        private const val READY_TIMEOUT_MS = 9_000L
+        /** 이 시간 안에 지도가 그려지지 않으면 실패로 본다(그때 CARTO 로 넘어간다) — v1.1.2 부터 14초 */
+        private const val READY_TIMEOUT_MS = 14_000L
 
         /** 지도 준비 전에 들어온 명령을 쌓아 두는 한도 */
         private const val MAX_QUEUE = 40
