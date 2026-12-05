@@ -15,14 +15,19 @@
   · 지도 조작은 모두 여기서 하고, 결과만 PinLinkNative 브리지로 안드로이드에 알린다.
 -->
 <style>
+  /* 바탕색 — 확대·축소·이동할 때 새 타일이 뜨기 전 잠깐 보이는 빈 공간.
+     v1.1.3 부터 밝은 지도는 지도와 같은 연한 바탕(#EDEBE4)을 쓴다.
+     (예전 #0E1520 고정은 밝은 지도에서 검은 테두리처럼, 어두운 지도에서는 색반전돼 하얗게 비쳤다.)
+     어두운 지도는 #map 만 색반전하므로 #map 의 #EDEBE4 가 반전돼 #12141B 계열 어두운 바탕이 된다. */
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #0E1520; overflow: hidden;
+    background: #EDEBE4; overflow: hidden;
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
     font-family: -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif;
   }
-  #map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #0E1520; }
+  body.dark { background: #0E1520; }
+  #map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #EDEBE4; }
 
   /* 어두운 지도 — 밝은 네이버 지도를 색반전해 어둡게 만든다.
      핀·내 위치·깃발은 한 번 더 반전해 원래 색을 지킨다(반전 두 번 = 원래 색). */
@@ -190,8 +195,9 @@
   function centerOn(lat, lng, zoom) {
     if (!map) return;
     var position = new naver.maps.LatLng(lat, lng);
-    if (zoom == null) map.panTo(position, { duration: 420, easing: 'easeOutCubic' });
-    else map.morph(position, zoom, { duration: 420, easing: 'easeOutCubic' });
+    /* v1.1.3 — 420ms 는 애니메이션 동안 아직 받지 않은 타일 자리가 오래 드러났다. 240ms 로 줄인다 */
+    if (zoom == null) map.panTo(position, { duration: 240, easing: 'easeOutCubic' });
+    else map.morph(position, zoom, { duration: 240, easing: 'easeOutCubic' });
   }
 
   // ------------------------------------------------------------------ 그리기
@@ -414,7 +420,8 @@
       minZoom: 3,
       maxZoom: 19,
       mapTypeId: naver.maps.MapTypeId.NORMAL,
-      background: '#0E1520',
+      /* 타일 밖 빈 자리 — 밝은 지도 바탕과 같은 색. 어두운 지도에서는 #map 반전에 함께 반전된다 */
+      background: '#EDEBE4',
       logoControl: true,
       logoControlPosition: naver.maps.Position.BOTTOM_LEFT,
       mapDataControl: false,

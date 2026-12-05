@@ -48,7 +48,14 @@ class NaverMapView(context: Context) : FrameLayout(context) {
         /** 지도 준비 전에 들어온 명령을 쌓아 두는 한도 */
         private const val MAX_QUEUE = 40
 
-        private const val BACKDROP = "#0E1520"
+        /**
+         * 페이지가 그려지기 전 WebView 바탕 — 지도 스타일에 맞춰 둔다 (v1.1.3).
+         *
+         * 예전에는 #0E1520 하나로 고정해서, 밝은 지도에서 확대·이동할 때 새 타일이 뜨기 전
+         * 빈 자리가 검게 비쳤다. 이제 밝은 지도는 지도와 같은 연한 바탕을 쓴다.
+         */
+        private const val LIGHT_BACKDROP = "#EDEBE4"
+        private const val DARK_BACKDROP = "#0E1520"
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -57,6 +64,9 @@ class NaverMapView(context: Context) : FrameLayout(context) {
 
     private var ready = false
     private var dead = false
+
+    /** 지금 스타일이 어두운 지도인가 — WebView 바탕색도 함께 맞춘다 */
+    private var darkStyle = true
     private var failureReason: String? = null
 
     /** 만들자마자 실패했는가(에셋 누락 등) — 부르는 쪽이 콜백을 붙인 뒤에 확인한다 */
@@ -73,7 +83,7 @@ class NaverMapView(context: Context) : FrameLayout(context) {
     private val watchdog = Runnable { fail("timeout") }
 
     init {
-        setBackgroundColor(Color.parseColor(BACKDROP))
+        applyBackdrop()
         addView(web, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         setUpWeb()
         loadPage()
@@ -82,9 +92,16 @@ class NaverMapView(context: Context) : FrameLayout(context) {
 
     // ------------------------------------------------------------------ 준비
 
+    /** 지도 스타일에 맞춰 이 뷰와 WebView 의 바탕색을 함께 맞춘다 */
+    private fun applyBackdrop() {
+        val color = Color.parseColor(if (darkStyle) DARK_BACKDROP else LIGHT_BACKDROP)
+        setBackgroundColor(color)
+        web.setBackgroundColor(color)
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun setUpWeb() {
-        web.setBackgroundColor(Color.parseColor(BACKDROP))
+        applyBackdrop()
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -176,7 +193,14 @@ class NaverMapView(context: Context) : FrameLayout(context) {
         else run("PinLink.setMeeting(${jsNumber(point.lat)},${jsNumber(point.lng)},${quote(point.name)})")
     }
 
-    fun setDark(dark: Boolean) = run("PinLink.setDark($dark)")
+    /** 지도 스타일 전환 — 페이지 안 색반전과 WebView 바탕색을 함께 바꾼다 */
+    fun setDark(dark: Boolean) {
+        if (darkStyle != dark) {
+            darkStyle = dark
+            applyBackdrop()
+        }
+        run("PinLink.setDark($dark)")
+    }
 
     fun setPickMode(on: Boolean) = run("PinLink.setPick($on)")
 

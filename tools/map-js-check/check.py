@@ -196,7 +196,12 @@ JSON.stringify(r);
         ("지도 준비 + 첫 중심 보고", "ready" in r["readyLog"] and "center:" in r["readyLog"]),
         ("지도 종류 normal", r["mapType"] == "normal"),
         ("네이버 로고 컨트롤 켜짐", r["logo"] is True),
-        ("바탕색 #0E1520", r["background"] == "#0E1520"),
+        # v1.1.3 — 타일 뜨기 전 빈 자리가 밝은 지도에서 검게, 어두운 지도에서 하얗게 비치던 문제
+        ("지도 바탕색 = 밝은 지도색 #EDEBE4", r["background"] == "#EDEBE4"),
+        ("#map 바탕도 #EDEBE4", "#map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #EDEBE4; }" in html),
+        ("html·body 바탕 #EDEBE4", "background: #EDEBE4; overflow: hidden;" in html),
+        ("어두운 지도에서만 바탕 #0E1520", "body.dark { background: #0E1520; }" in html),
+        ("칸 이동 애니메이션 짧게(240ms)", "{ duration: 240, easing: 'easeOutCubic' }" in html and "duration: 420" not in html),
         ("처음 중심 = 서울시청", abs(r["initialLat"] - 37.5665) < 1e-6),
         ("멤버 마커 2개", r["count2"] == 2),
         ("핀 이름표 + 첫 글자", "영수" in r["m0"] and ">영<" in r["m0"]),
@@ -246,6 +251,8 @@ JSON.stringify(r);
         ("함께 보기 해제되면 다시 내 위치", abs(r["groupClearedLat"] - 37.52) < 1e-9),
         ("idle 때 중심 다시 보고", r["centerCount"] == 2),
         ("핀 테두리 3px 흰색", "border: 3px solid #FFFFFF" in html),
+        # 어두운 지도는 #map 만 색반전하므로 #EDEBE4 → #12141B 계열이 되어 하얗게 튀지 않는다
+        ("어두운 지도 색반전은 #map 만", "body.dark #map { filter: invert(1) hue-rotate(180deg); }" in html and "body.dark .pinwrap" in html),
         ("핀 글자 그림자", "text-shadow" in html),
         ("멤버 핀 기본색이 선명한 앰버", "#F0A500" in html),
         ("오래된 핀은 채도를 낮춘다", "saturate(.30)" in html),

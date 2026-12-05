@@ -49,8 +49,8 @@ android {
         applicationId = "com.youngsu.pinlink"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.1.2"
+        versionCode = 16
+        versionName = "1.1.3"
 
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")

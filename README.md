@@ -3,7 +3,7 @@
 친구·가족·동료가 **6자리 방 코드**로 같은 방에 들어와 서로의 위치를 한 지도에서 보는 안드로이드 앱입니다.
 플레이스토어 출시와 AdMob 광고 수익화를 전제로 만들었고, v1.1.0 부터 첫 실행에서 **12개 언어**(한국어·영어·일본어·중국어·스페인어·포르투갈어·프랑스어·독일어·인도네시아어·베트남어·힌디어·아랍어)와 **기기 언어 따르기**를 원형 국기 카드로 고릅니다.
 
-- 패키지 `com.youngsu.pinlink` · versionCode `14` · versionName `1.1.1` · minSdk 26 / targetSdk 36
+- 패키지 `com.youngsu.pinlink` · versionCode `16` · versionName `1.1.3` · minSdk 26 / targetSdk 36
 - 지도(하이브리드): **국내는 네이버 지도(JavaScript API v3, WebView)**, **해외는 CARTO 512×512(@2x) 베이스맵**(Canvas 직접 그리기)으로 자동 전환합니다. 대한민국 범위(위도 33.0~38.9, 경도 124.5~132.0)면 네이버, 그 밖이거나 네이버 지도가 뜨지 않으면 CARTO — 지금 떠 있는 지도는 화면 우측 상단 배지(`NAVER` / `CARTO`)에 표시합니다. 어두운/밝은 지도는 두 지도 모두에서 1탭 전환되고 고른 스타일은 앱에 저장됩니다. 네이버 키(`NAVER_MAP_CLIENT_ID`)가 없으면 전 세계를 CARTO 로만 그립니다.
 - 동기화: **Firebase Realtime Database REST**(`HttpURLConnection`, 외부 SDK 없음)가 기본 통로입니다 — PinLink 전용 무료 프로젝트 `pinlink-live` 의 RTDB(싱가포르 `asia-southeast1`, Spark 월 10GB)를 씁니다. RTDB 가 없거나 막히면(404·권한) 이번 실행에서 **Firestore REST** 로 자동 폴백하고, 키가 비어 있는 빌드는 데모 모드(친구 2명 시뮬레이션)로 내려갑니다.
 - 위치(v1.0.11): **Google Play Services 정밀 융합 위치**(`play-services-location` 21.0.1 · `FusedLocationProviderClient`, `PRIORITY_HIGH_ACCURACY` 2.5초·최소 이동 0m)를 1순위로 쓰고, Play Services 가 없는 기기에서는 기존 `LocationManager`(시스템 융합 · GPS · 기지국)로 돌아갑니다. 최근 2분 안에 정밀 위치(≤50m)가 있었으면 기지국 대략 위치(>150m)는 버립니다.
@@ -193,6 +193,13 @@ app/src/main/java/com/youngsu/pinlink/
 
 ## 검증한 것 / 못 한 것
 
+- v1.1.3 (2026-12-05) — **지도 타일이 뜨기 전 빈 자리의 바탕색** 수정 (실기기 제보: 밝은 지도에서 검게, 어두운 지도에서 하얗게 비침)
+- `assets/naver_map.html`·`NaverMapView` — 바탕을 스타일별로 나눴다: 밝은 지도 `#EDEBE4`(html·body·`#map`·지도 옵션 `background`·WebView 바탕), 어두운 지도 `body.dark #0E1520`. 어두운 지도는 `#map` 만 색반전하므로 밝은 바탕 `#EDEBE4` 가 `#12141B` 계열 어두운 바탕으로 반전된다. 중심 이동·확대 애니메이션 `duration` 420ms → **240ms**(타일 공백이 드러나는 시간 단축)
+- `./gradlew lintDebug` — **error 0 · warning 21** · `assembleDebug` 통과
+- `python3 tools/map-js-check/check.py` — **59개 통과**(바탕색 `#EDEBE4`·`body.dark`·240ms·반전 범위 5개 추가) · `bash tools/logic-check/run.sh` — **520 PASS / 0 FAIL**
+- `bash tools/ui-smoke/run.sh` — **60개 통과**(`V113BackdropTest` 3개: 밝은/어두운 바탕·스타일 전환 시 WebView 바탕 동기화)
+- APK `downloads/pinlink.apk` — versionCode **16** / **1.1.3**, 11,514,223 B, debug 서명(`CN=Android Debug`, 인증서 SHA-256 `b726a105…b6f2cd` — v1.1.2 APK 와 같은 키, 덮어 설치 가능)
+- 기기에서 직접 확인하지 못한 것: 실제 손가락 확대·이동 중 타일 공백이 얼마나 덜 보이는지(색 값·애니메이션 길이만 바꿨다)
 - v1.1.1 (2026-12-01) — **채팅·무전·복귀 수정(11-30) + 종료 버튼(`8da5fdf`, 12-01) + 인앱 리뷰** 병합 빌드
 - `./gradlew testDebugUnitTest` — 단위 테스트 **8/8**(`QuitFlowTest`: 종료 시 공유 중지·서비스 정지·화면 종료·자동 재개 없음)
 - `./gradlew lintDebug` — **error 0 · warning 21** · `assembleDebug` · `bundleRelease`(Topster 업로드 키 서명, `CN=Topster` 확인) 통과
