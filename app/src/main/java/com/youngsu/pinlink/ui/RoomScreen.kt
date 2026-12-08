@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import com.youngsu.pinlink.R
+import com.youngsu.pinlink.core.MeetingBy
 import com.youngsu.pinlink.core.Member
 import com.youngsu.pinlink.core.PinLogic
 import com.youngsu.pinlink.core.ShareMode
@@ -358,7 +359,11 @@ class RoomScreen(private val host: MainActivity) {
             append(PinSession.myName).append(PinSession.myColor).append('|')
             append(PinSession.members.joinToString { it.id + it.name + it.color })
             append('|')
-            append(PinSession.meeting?.let { "${it.name}${it.by}" } ?: "-")
+            append(
+                PinSession.meeting?.let {
+                    "${it.name}${MeetingBy.displayName(it.by, PinSession.members)}"
+                } ?: "-"
+            )
             append('|')
             append(if (sharing) "1" else "0")
             // 방장·내보내기 권한이 정해지면 배지와 버튼을 다시 그린다 (v1.0.7)
@@ -676,7 +681,11 @@ class RoomScreen(private val host: MainActivity) {
             clearMeeting.visibility = View.GONE
         } else {
             meetingName.text = meeting.name.ifBlank { act.getString(R.string.meeting_name_default) }
-            meetingBy.text = act.getString(R.string.meeting_set_by, meeting.by.ifBlank { "-" })
+            // 서버 값이 멤버 ID 로 저장돼 있어도(ID 노출) 방 멤버의 **지금 이름**으로 바꿔 보여 준다 (v1.1.4)
+            val who = MeetingBy.displayName(meeting.by, PinSession.members)
+            meetingBy.text =
+                if (who.isBlank()) act.getString(R.string.meeting_set_by_unknown)
+                else act.getString(R.string.meeting_set_by, who)
             clearMeeting.visibility = View.VISIBLE
         }
     }

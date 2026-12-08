@@ -88,6 +88,7 @@ PY
 
 # 3) 실행
 cd "$WORK_DIR"
-./gradlew testDebugUnitTest --offline --console=plain ${GRADLE_ARGS:-}
+# 기본은 오프라인(한 번 받아 둔 의존성만 사용). 새 의존성이 필요하면 GRADLE_OFFLINE="" 로 돌린다.
+./gradlew testDebugUnitTest ${GRADLE_OFFLINE:---offline} --console=plain ${GRADLE_ARGS:-}
 echo
 echo "✅ 화면·리소스 스모크 테스트 통과 (리포트: $WORK_DIR/app/build/reports/tests/testDebugUnitTest/index.html)"

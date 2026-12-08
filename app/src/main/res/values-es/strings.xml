@@ -74,6 +74,7 @@
     <string name="section_meeting">Punto de encuentro</string>
     <string name="meeting_none">Aún no hay punto de encuentro</string>
     <string name="meeting_set_by">Marcado por %1$s</string>
+    <string name="meeting_set_by_unknown">Marcado por un miembro</string>
     <string name="btn_pick_meeting">Elegir en el mapa</string>
     <string name="btn_clear_meeting">Quitar</string>
     <string name="btn_leave_room">Salir de la sala</string>

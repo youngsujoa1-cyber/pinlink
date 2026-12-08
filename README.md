@@ -3,7 +3,7 @@
 친구·가족·동료가 **6자리 방 코드**로 같은 방에 들어와 서로의 위치를 한 지도에서 보는 안드로이드 앱입니다.
 플레이스토어 출시와 AdMob 광고 수익화를 전제로 만들었고, v1.1.0 부터 첫 실행에서 **12개 언어**(한국어·영어·일본어·중국어·스페인어·포르투갈어·프랑스어·독일어·인도네시아어·베트남어·힌디어·아랍어)와 **기기 언어 따르기**를 원형 국기 카드로 고릅니다.
 
-- 패키지 `com.youngsu.pinlink` · versionCode `16` · versionName `1.1.3` · minSdk 26 / targetSdk 36
+- 패키지 `com.youngsu.pinlink` · versionCode `17` · versionName `1.1.4` · minSdk 26 / targetSdk 36
 - 지도(하이브리드): **국내는 네이버 지도(JavaScript API v3, WebView)**, **해외는 CARTO 512×512(@2x) 베이스맵**(Canvas 직접 그리기)으로 자동 전환합니다. 대한민국 범위(위도 33.0~38.9, 경도 124.5~132.0)면 네이버, 그 밖이거나 네이버 지도가 뜨지 않으면 CARTO — 지금 떠 있는 지도는 화면 우측 상단 배지(`NAVER` / `CARTO`)에 표시합니다. 어두운/밝은 지도는 두 지도 모두에서 1탭 전환되고 고른 스타일은 앱에 저장됩니다. 네이버 키(`NAVER_MAP_CLIENT_ID`)가 없으면 전 세계를 CARTO 로만 그립니다.
 - 동기화: **Firebase Realtime Database REST**(`HttpURLConnection`, 외부 SDK 없음)가 기본 통로입니다 — PinLink 전용 무료 프로젝트 `pinlink-live` 의 RTDB(싱가포르 `asia-southeast1`, Spark 월 10GB)를 씁니다. RTDB 가 없거나 막히면(404·권한) 이번 실행에서 **Firestore REST** 로 자동 폴백하고, 키가 비어 있는 빌드는 데모 모드(친구 2명 시뮬레이션)로 내려갑니다.
 - 위치(v1.0.11): **Google Play Services 정밀 융합 위치**(`play-services-location` 21.0.1 · `FusedLocationProviderClient`, `PRIORITY_HIGH_ACCURACY` 2.5초·최소 이동 0m)를 1순위로 쓰고, Play Services 가 없는 기기에서는 기존 `LocationManager`(시스템 융합 · GPS · 기지국)로 돌아갑니다. 최근 2분 안에 정밀 위치(≤50m)가 있었으면 기지국 대략 위치(>150m)는 버립니다.
@@ -192,6 +192,17 @@ app/src/main/java/com/youngsu/pinlink/
   - `app-ads.txt`: <https://youngsujoa1-cyber.github.io/pinlink/app-ads.txt> (AdMob 크롤러가 보는 도메인 루트는 `youngsujoa1-cyber.github.io` 라서, 루트 저장소 `youngsujoa1-cyber.github.io` 에도 같은 파일이 있어야 인증된다)
 
 ## 검증한 것 / 못 한 것
+
+- v1.1.4 (2026-12-08) — 실기기 제보 3건 수정
+  - **약속 장소 카드의 멤버 ID 노출** — `meetingBy` 에 멤버 ID(`dev-mina`)가 저장돼 `Set by dev-mina` 로 보이던 것을 `MeetingBy.displayName()` 이 지금 방 멤버의 **표시 이름**으로 바꾼다(`Mina님이 지정`). 이름을 바꾼 멤버는 최신 이름이 보이고, 나갔거나 모르는 ID 는 ID 를 절대 보여 주지 않고 `방 멤버가 지정` 으로 대체한다(ko·en·ja·zh·es 문구 추가).
+  - **360dp 폭에서 지도 상단 칩이 겹침** — 상태 옆 '속도' 칩이 좁은 폭에서 두 줄로 접혀(높이 34dp) 아래 줄을 덮던 문제. 360dp 에서는 속도 칩을 접고(`fitsSpeedChip()` — 392dp 미만), 상태·방 코드·채팅·지도 출처·스타일 칩을 모두 한 줄로 고정했다. 또 지도 핀 이름표가 배너·칩 사이로 비쳐 글자가 겹쳐 보이지 않게 상단 칩 뒤에 그늘(`scrim_top`/`scrim_hold`/`scrim_mid`)을 깔았다.
+  - **시작 시 채팅창 숨김** — 지도 화면의 방 채팅창이 늘 펼쳐져 있던 것을 **닫힌 채로 시작**하고, 지도 위 채팅 버튼을 눌렀을 때만 열고 닫는다(`MapChatPanel.shown`). 헤더의 '크게 보기'와 방 탭 채팅 카드는 그대로 채팅 탭으로 이어진다.
+- `./gradlew testDebugUnitTest` — **16/16 통과**(`QuitFlowTest` 8 + v1.1.4 신규 `MeetingByTest` 8: ID→표시 이름·이름 그대로·나간 ID·빈 값·이름 변경)
+- `bash tools/ui-smoke/run.sh` — v1.1.4 신규 화면 검사 **12개 통과**: `V114ScreenTest` 5(약속 장소 표시 이름·나간 ID 대체·채팅창 기본 숨김·버튼으로 열고 닫기·방 이동 뒤에도 닫힘), `V114NarrowScreenTest` 4(360dp 칩·배너 비겹침·모든 칩 한 줄·속도 칩 접힘), `V114WideScreenTest` 2(411dp 속도 칩 한 줄·비겹침), `V114PreviewTest` 1(미리보기 3장). 기존 검사도 그대로 통과하며, 채팅창 기본 상태를 확인하던 `MapChatTest`·`V111FixTest`·`V111PreviewTest` 는 **채팅 버튼을 눌러 연 뒤** 확인하도록 고쳤다.
+  - 이 샌드박스(키 없는 데모 빌드)에서 `V111FixTest.pttRecordsAndSendsWithPermission` 과 `InstantMeetingTest.roomRefreshKeepsThePointWhileSaving` 은 **수정 전 v1.1.3 그대로에서도 똑같이 실패**한다(Firebase 키가 없어 무전이 '사용 불가'로 뜨는 환경 문제). 키가 있는 빌드에서 확인이 필요하다.
+- `./gradlew lintDebug` — **error 0** · `assembleDebug` 통과 · `apksigner verify` → **Verifies (v2 true)**
+- APK `downloads/PinLink-debug.apk` — versionCode **17** / **1.1.4**, 11,651,516 B, debug 서명(`CN=Android Debug`, 인증서 SHA-256 `a94cab89…b4de` — v1.1.1 debug APK 와 같은 키)
+- 미리보기(360dp 1080×1920): `downloads/PinLink-v1.1.4-meeting-name.png`(약속 장소 `Mina님이 지정`) · `PinLink-v1.1.4-map-360dp-chat-hidden.png`(칩 한 줄·채팅창 닫힘) · `PinLink-v1.1.4-map-360dp-chat-open.png`(채팅 버튼으로 연 모습)
 
 - v1.1.3 (2026-12-05) — **지도 타일이 뜨기 전 빈 자리의 바탕색** 수정 (실기기 제보: 밝은 지도에서 검게, 어두운 지도에서 하얗게 비침)
 - `assets/naver_map.html`·`NaverMapView` — 바탕을 스타일별로 나눴다: 밝은 지도 `#EDEBE4`(html·body·`#map`·지도 옵션 `background`·WebView 바탕), 어두운 지도 `body.dark #0E1520`. 어두운 지도는 `#map` 만 색반전하므로 밝은 바탕 `#EDEBE4` 가 `#12141B` 계열 어두운 바탕으로 반전된다. 중심 이동·확대 애니메이션 `duration` 420ms → **240ms**(타일 공백이 드러나는 시간 단축)

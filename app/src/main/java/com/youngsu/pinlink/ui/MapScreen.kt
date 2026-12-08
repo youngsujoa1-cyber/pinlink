@@ -129,17 +129,30 @@ class MapScreen(private val host: MainActivity) {
         ).apply {
             gravity = Gravity.START
             setPadding(act.dp(10f), act.dp(6f), act.dp(10f), act.dp(6f))
+            // 좁은 화면(360dp)에서 문구가 세 줄로 늘어나 칩 줄을 밀지 않게 두 줄까지만 (v1.1.4)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
             visibility = if (PinSession.demo) View.VISIBLE else View.GONE
         }
-        topBar.setPadding(act.dp(12f), act.dp(14f), act.dp(12f), 0)
+        // 위쪽 칩들이 지도 위에 떠 있다 — 지도 핀과 이름표가 배너·칩 사이로 비쳐
+        // 글자가 겹쳐 보이지 않도록 위에서 아래로 옅어지는 그늘을 깐다 (v1.1.4)
+        // 칩이 놓인 위쪽 2/3 는 거의 불투명하게 덮고, 아래 1/3 에서 지도로 녹아들게 한다
+        topBar.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
+            act.getColor(R.color.scrim_top),
+            act.getColor(R.color.scrim_top),
+            act.getColor(R.color.scrim_hold),
+            Color.TRANSPARENT
+        ))
+        topBar.setPadding(act.dp(12f), act.dp(14f), act.dp(12f), act.dp(6f))
         mapArea.addView(topBar, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { gravity = Gravity.TOP })
         topBar.addView(demoBanner, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = act.dp(8f) })
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = act.dp(10f) })
 
-        statusPill = Ui.glassPill(act, "", act.getColor(R.color.accent), 10.5f)        // 우상단: 밝은/어두운 지도 1탭 전환
+        statusPill = Ui.glassPill(act, "", act.getColor(R.color.accent), 10.5f).apply { singleLine() }
+        // 우상단: 밝은/어두운 지도 1탭 전환
         styleButton = FrameLayout(act).apply {
             background = Ui.glass(act)
             addView(
@@ -154,6 +167,7 @@ class MapScreen(private val host: MainActivity) {
             typeface = Typeface.create("monospace", Typeface.BOLD)
             letterSpacing = 0.14f
             setPadding(act.dp(11f), act.dp(5f), act.dp(11f), act.dp(5f))
+            singleLine()
             Ui.clickable(this) { host.copyRoomCode() }
         }
 
@@ -183,11 +197,13 @@ class MapScreen(private val host: MainActivity) {
                 rightMargin = act.dp(1f)
             })
             contentDescription = act.getString(R.string.chat_title)
-            Ui.clickable(this) { host.openChatTab() }
+            // v1.1.4 — 채팅창은 처음엔 닫혀 있고, 이 버튼을 눌렀을 때만 펼쳐진다
+            Ui.clickable(this) { chatPanel.toggleByUser() }
         }
         // 내 이동 속도 — 서 있는 동안은 '정지'로 조용하게, 달리는 동안은 골드 숫자로
         speedPill = Ui.glassPill(act, act.getString(R.string.speed_idle), act.getColor(R.color.text_tertiary), 10.5f).apply {
             setPadding(act.dp(10f), act.dp(5f), act.dp(10f), act.dp(5f))
+            singleLine()
             visibility = View.GONE
         }
         // 우측 상단: 지금 떠 있는 지도 (NAVER / CARTO)
@@ -195,6 +211,7 @@ class MapScreen(private val host: MainActivity) {
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             letterSpacing = 0.08f
             setPadding(act.dp(9f), act.dp(4f), act.dp(9f), act.dp(4f))
+            singleLine()
             contentDescription = act.getString(R.string.map_source_badge)
         }
         val chipLine = Ui.row(act).apply {
@@ -443,8 +460,9 @@ class MapScreen(private val host: MainActivity) {
         if (unread > 0) chatBadge.text = if (unread > 99) "99+" else unread.toString()
 
         // 내 속도 — 서 있는 동안은 '몇 분째 머무는지'로 바뀐다
+        // 360dp 처럼 좁은 화면에서는 상태·방 코드가 한 줄에 들어가도록 속도 칩을 접는다 (v1.1.4)
         val mySpeed = PinLogic.speedLabelValue(PinSession.mySpeedKmh)
-        if (myFix == null) {
+        if (myFix == null || !fitsSpeedChip()) {
             speedPill.visibility = View.GONE
         } else {
             speedPill.visibility = View.VISIBLE
@@ -515,6 +533,23 @@ class MapScreen(private val host: MainActivity) {
         if (PinSession.myFix == null) return          // 첫 측정이 아직 없으면 다음 갱신 때
         wantRecenter = false
         map.showEveryone()
+    }
+
+    /**
+     * 속도 칩까지 한 줄에 넣을 폭이 되는가.
+     * 360dp 기기에서는 상태 칩 + 방 코드 + 속도 칩이 한 줄에 다 들어가지 못해
+     * 속도 칩 글자가 두 줄로 접히며 아래 멤버 칩 줄을 덮었다 (v1.1.4).
+     */
+    private fun fitsSpeedChip(): Boolean {
+        val dm = act.resources.displayMetrics
+        val widthDp = dm.widthPixels / dm.density
+        return widthDp >= 392f
+    }
+
+    /** 한 줄 칩 — 좁은 화면에서 글자가 두 줄로 접혀 아래 칩 줄을 덮지 않게 (v1.1.4) */
+    private fun TextView.singleLine() {
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
     }
 
     private fun metaLine(member: Member, myLat: Double?, myLng: Double?, now: Long): String {

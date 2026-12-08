@@ -74,6 +74,7 @@
     <string name="section_meeting">集合地点</string>
     <string name="meeting_none">还没有集合地点</string>
     <string name="meeting_set_by">由 %1$s 指定</string>
+    <string name="meeting_set_by_unknown">由房间成员指定</string>
     <string name="btn_pick_meeting">在地图上选择</string>
     <string name="btn_clear_meeting">删除</string>
     <string name="btn_leave_room">退出房间</string>

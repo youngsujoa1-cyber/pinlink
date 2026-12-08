@@ -51,6 +51,17 @@ class MapChatTest {
         return out
     }
 
+    /** v1.1.4 — 지도 아래 채팅창은 처음엔 닫혀 있다. 지도 위 채팅 버튼으로 연다 */
+    private fun openMapChat(activity: MainActivity) {
+        val button = find(activity.window.decorView) {
+            it.contentDescription == activity.getString(R.string.chat_title) && it.isClickable
+        }
+        assertNotNull("지도 위 채팅 버튼이 있어야 한다", button)
+        button!!.performClick()
+        ShadowLooper.idleMainLooper()
+        layout(activity)
+    }
+
     private fun layout(activity: MainActivity) {
         val root = activity.window.decorView
         repeat(3) {
@@ -80,6 +91,9 @@ class MapChatTest {
         layout(activity)
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
         layout(activity)
+
+        // v1.1.4 — 처음에는 닫혀 있고, 채팅 버튼을 눌러야 열린다
+        openMapChat(activity)
 
         val decor = activity.window.decorView
         val panel = find(decor) { it.tag == MapChatPanel.TAG }
@@ -131,6 +145,7 @@ class MapChatTest {
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         layout(activity)
 
+        openMapChat(activity)
         val shown = texts(activity.window.decorView)
         assertTrue("남의 메시지가 지도 아래 채팅창에 보여야 한다: $shown", shown.any { it == "지도 보면서 답장할게요" })
         assertTrue("내 메시지도 보여야 한다: $shown", shown.any { it == "네 보여요" })
@@ -155,10 +170,12 @@ class MapChatTest {
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         layout(activity)
 
+        openMapChat(activity)
         val decor = activity.window.decorView
         val panel = find(decor) { it.tag == MapChatPanel.TAG }
         assertNotNull(panel)
-        val expandedHeight = panel!!.height
+        assertEquals("채팅 버튼을 누르면 채팅창이 보여야 한다", View.VISIBLE, panel!!.visibility)
+        val expandedHeight = panel.height
         assertTrue("펼친 상태에서는 자리를 차지한다", expandedHeight > 0)
 
         // 헤더를 누르면 접힌다 — 지도가 넓어진다

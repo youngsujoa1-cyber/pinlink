@@ -95,6 +95,40 @@ data class MeetingPoint(
     val updatedAt: Long
 )
 
+/**
+ * 약속 장소를 찍은 사람의 **표시 이름** (v1.1.4).
+ *
+ * 서버에는 `meetingBy` 가 그때 정한 이름으로 들어가지만, 예전에 찍힌 방은 멤버 **ID**(`dev-mina`,
+ * 24자리 기기 ID)가 그대로 저장돼 있어 화면에 `Set by dev-mina` 처럼 노출됐다.
+ * 지금 방 멤버 목록에서 ID 를 먼저 찾아 그 사람의 **지금 이름**으로 바꾸고, 이름이 그대로
+ * 들어 있는 옛 값은 그대로 인정한다. ID 인데 방에 없는(나간·모르는) 사람이면 빈 문자열을
+ * 돌려주고, 화면이 '방 멤버' 같은 안전한 문구로 대신한다 — ID 자체는 절대 보여 주지 않는다.
+ */
+object MeetingBy {
+    /** 기기 ID 모양 — 소문자·숫자 16자 이상이거나 데모/검사용 `dev-` 접두사 */
+    private val ID_PATTERN = Regex("^[0-9a-f]{16,}$")
+
+    fun looksLikeId(value: String): Boolean {
+        val raw = value.trim()
+        if (raw.isEmpty()) return false
+        if (raw.startsWith("dev-") || raw.startsWith("demo-")) return true
+        return ID_PATTERN.matches(raw)
+    }
+
+    /**
+     * 저장된 `meetingBy` → 화면에 보여 줄 이름. 모르는 ID 면 "" (화면이 안전한 문구로 대체).
+     */
+    fun displayName(by: String, members: List<Member>): String {
+        val raw = by.trim()
+        if (raw.isEmpty()) return ""
+        members.firstOrNull { it.id == raw && it.name.isNotBlank() }?.let { return it.name.trim() }
+        if (looksLikeId(raw)) return ""
+        // 예전 값은 사람이 붙인 이름 그대로다 — 그 이름의 멤버가 있으면 최신 이름을 쓴다
+        members.firstOrNull { it.name.trim() == raw && it.name.isNotBlank() }?.let { return it.name.trim() }
+        return raw.take(40)
+    }
+}
+
 object PinLogic {
 
     // ------------------------------------------------------------------ 방 코드

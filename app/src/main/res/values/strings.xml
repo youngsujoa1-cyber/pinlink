@@ -81,6 +81,7 @@
     <string name="section_meeting">Meeting point</string>
     <string name="meeting_none">No meeting point yet</string>
     <string name="meeting_set_by">Set by %1$s</string>
+    <string name="meeting_set_by_unknown">Set by a room member</string>
     <string name="btn_pick_meeting">Pick on map</string>
     <string name="btn_clear_meeting">Remove</string>
     <string name="btn_leave_room">Leave room</string>

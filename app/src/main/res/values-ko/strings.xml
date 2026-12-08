@@ -74,6 +74,7 @@
     <string name="section_meeting">약속 장소</string>
     <string name="meeting_none">아직 약속 장소가 없어요</string>
     <string name="meeting_set_by">%1$s님이 지정</string>
+    <string name="meeting_set_by_unknown">방 멤버가 지정</string>
     <string name="btn_pick_meeting">지도에서 찍기</string>
     <string name="btn_clear_meeting">지우기</string>
     <string name="btn_leave_room">방 나가기</string>

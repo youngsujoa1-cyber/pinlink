@@ -41,5 +41,9 @@
     <color name="glass">#D90D1320</color>
     <color name="glass_strong">#F20A0E18</color>
     <color name="glass_stroke">#4DE5C158</color>
+    <!-- v1.1.4 — 지도 위쪽 칩 뒤로 까는 그늘. 지도 핀·이름표가 배너·칩 사이로 비치지 않게 -->
+    <color name="scrim_top">#FF0A0E18</color>
+    <color name="scrim_hold">#FF0A0E18</color>
+    <color name="scrim_mid">#CC0A0E18</color>
     <color name="platinum">#C9D3E0</color>
 </resources>

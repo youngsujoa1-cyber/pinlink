@@ -53,6 +53,15 @@ class MapChatPanel(private val host: MainActivity) {
     var expanded: Boolean = true
         private set
 
+    /**
+     * 사용자가 채팅 버튼으로 열었는가 (v1.1.4).
+     *
+     * 앱을 켜거나 방에 처음 들어왔을 때는 **닫혀 있다** — 지도를 가리지 않게.
+     * 지도 위 채팅 버튼을 눌렀을 때만 이 패널이 나타난다.
+     */
+    var shown: Boolean = false
+        private set
+
     /** 지금 이 패널이 보여 줄 자리인가 — 약속 장소를 고르는 동안에는 숨긴다(지도를 넓게) */
     var allowed: Boolean = true
 
@@ -180,6 +189,21 @@ class MapChatPanel(private val host: MainActivity) {
 
     // ------------------------------------------------------------------ 접기/펼치기
 
+    /** 지도 위 채팅 버튼이 부른다 — 누를 때마다 채팅창을 열고 닫는다 (v1.1.4) */
+    fun toggleByUser() {
+        shown = !shown
+        if (shown && !expanded) {
+            expanded = true
+            toggle.text = act.getString(R.string.chat_collapse)
+            toggle.contentDescription = toggle.text
+            scroll.visibility = View.VISIBLE
+            input.visibility = View.VISIBLE
+            (input.parent as? View)?.visibility = View.VISIBLE
+            applyHeight()
+        }
+        refresh()
+    }
+
     fun setExpanded(open: Boolean) {
         if (expanded == open) return
         expanded = open
@@ -208,7 +232,7 @@ class MapChatPanel(private val host: MainActivity) {
 
     fun refresh() {
         val hasRoom = PinSession.hasRoom()
-        val show = hasRoom && allowed
+        val show = hasRoom && allowed && shown
         view.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) {
             // 방이 없거나 약속 장소를 고르는 중 — 화면 아래 채팅창이 없으니 '읽음' 상태도 내려 둔다

@@ -256,6 +256,14 @@ class V111FixTest {
             assertEquals("가장 최근 글", "세 번째야", PinSession.messages.last().text)
 
             // 지도 아래 채팅창에도 곧바로 보인다 (지도 화면에서 바로 답장할 수 있게)
+            // v1.1.4 — 채팅창은 채팅 버튼을 눌러야 열린다
+            val chatButton = find(activity.window.decorView) {
+                it.contentDescription == activity.getString(R.string.chat_title) && it.isClickable
+            }
+            assertNotNull("지도 위 채팅 버튼이 있어야 한다", chatButton)
+            chatButton!!.performClick()
+            ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+            layout(activity)
             val panel = find(activity.window.decorView) { it.tag == MapChatPanel.TAG }
             assertNotNull("지도 화면에 채팅 패널이 있어야 한다", panel)
             assertEquals(View.VISIBLE, panel!!.visibility)
@@ -290,6 +298,12 @@ class V111FixTest {
             PinSession.refreshChat(full = true)
             ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
             assertEquals("폴링 뒤에도 한 건", 1, PinSession.messages.size)
+            // v1.1.4 — 채팅창은 채팅 버튼을 눌러야 열린다
+            find(activity.window.decorView) {
+                it.contentDescription == activity.getString(R.string.chat_title) && it.isClickable
+            }?.performClick()
+            ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+            layout(activity)
             val shown = texts(activity.window.decorView)
             assertTrue("지도 아래 채팅창에 내 글: $shown", shown.any { it == "보낸다" })
         }

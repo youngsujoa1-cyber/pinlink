@@ -74,6 +74,7 @@
     <string name="section_meeting">待ち合わせ場所</string>
     <string name="meeting_none">まだ待ち合わせ場所がありません</string>
     <string name="meeting_set_by">%1$s さんが指定</string>
+    <string name="meeting_set_by_unknown">メンバーが指定</string>
     <string name="btn_pick_meeting">マップで指定</string>
     <string name="btn_clear_meeting">削除</string>
     <string name="btn_leave_room">ルームを出る</string>

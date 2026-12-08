@@ -236,7 +236,14 @@ class V111PreviewTest {
             ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
             layout(activity)
 
-            // 지도 아래 채팅창은 기본이 '펼침' — 글과 입력칸이 함께 보인다
+            // v1.1.4 — 채팅창은 처음엔 닫혀 있고, 지도 위 채팅 버튼을 눌러야 열린다
+            val chatButton = find<View>(activity.window.decorView) {
+                it.contentDescription == activity.getString(R.string.chat_title) && it.isClickable
+            }
+            assertNotNull("지도 위 채팅 버튼이 있어야 한다", chatButton)
+            chatButton!!.performClick()
+            ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+            layout(activity)
             val panel = find<View>(activity.window.decorView) { it.tag == MapChatPanel.TAG }
             assertNotNull("지도 화면에 채팅 패널이 있어야 한다", panel)
             assertEquals("채팅창이 보여야 한다", View.VISIBLE, panel!!.visibility)
